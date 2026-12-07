@@ -10,19 +10,20 @@
 :root { --bg:#f6f4ef; --fg:#141414; --mute:#77726a; --line:rgba(20,20,20,.12); --ac:#9a7437;
   --g1:rgba(176,141,87,.16); --g2:rgba(90,105,130,.10); --glass:rgba(255,255,255,.55); color-scheme:light }
 :root[data-theme=dark] { --bg:#0c0c0e; --fg:#ecebe7; --mute:#8a877f; --line:rgba(255,255,255,.1); --ac:#d9b772;
-  --g1:rgba(217,183,114,.12); --g2:rgba(110,130,180,.09); --glass:rgba(20,20,24,.55); color-scheme:dark }
+  --g1:rgba(217,183,114,.24); --g2:rgba(110,130,180,.16); --glass:rgba(20,20,24,.55); color-scheme:dark }
 * { box-sizing:border-box }
 body { margin:0; min-height:100vh; color:var(--fg);
   font:16px/1.7 system-ui,-apple-system,"Noto Sans SC","Noto Sans JP",sans-serif;
-  background:radial-gradient(600px 320px at 12% 0,var(--g1),transparent),
-             radial-gradient(600px 320px at 88% 0,var(--g2),transparent),var(--bg) }
-/* 跟随鼠标的柔光 */
-body::after { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
-  background:radial-gradient(360px circle at var(--mx,50%) var(--my,30%),var(--g1),transparent 70%) }
+  background:var(--bg) }
+/* 常驻环境光：固定在视口，滚动时始终可见 */
+body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(900px 560px at 8% -6%,var(--g1),transparent 70%),
+             radial-gradient(800px 520px at 95% 12%,var(--g2),transparent 70%),
+             radial-gradient(700px 480px at 50% 108%,var(--g1),transparent 70%) }
 main { max-width:680px; margin:0 auto; padding:110px 24px 72px }
 
 /* 顶部控制：语言分段器 + 日月切换 */
-.bar { position:absolute; top:18px; right:18px; display:flex; align-items:center; gap:10px }
+.bar { position:fixed; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:50; display:flex; align-items:center; gap:8px }
 .seg, .tg { background:var(--glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid var(--line) }
 .seg { position:relative; display:flex; border-radius:999px; padding:3px }
 .seg i { position:absolute; top:3px; bottom:3px; left:3px; width:40px; border-radius:999px; background:var(--fg);
@@ -55,18 +56,10 @@ h1.f { animation:in .9s cubic-bezier(.2,.7,.2,1) calc(var(--i) * .1s) both, shee
 .tx { transition:opacity .5s, transform .7s cubic-bezier(.2,.7,.2,1), filter .5s }
 header.open .tx { opacity:0; transform:translateX(28px); filter:blur(8px); pointer-events:none }
 
-/* 液态玻璃头像：外层负责果冻形变与光晕，内层负责液态轮廓与玻璃层 */
+/* 头像：保留柔和的轮廓动效，点击只负责展开 / 收起简介 */
 .ring { position:relative; flex:none; width:var(--av); height:var(--av); border-radius:50%; cursor:pointer; user-select:none; -webkit-user-select:none;
-  -webkit-tap-highlight-color:transparent; touch-action:manipulation;
-  box-shadow:0 0 calc(var(--p,0) * 34px) calc(var(--p,0) * 6px) color-mix(in srgb,var(--ac) calc(var(--p,0) * 80%),transparent); transition:box-shadow .3s }
-.ring.pk { animation:pk .5s cubic-bezier(.3,1.4,.5,1) }
-@keyframes pk {
-  0% { transform:scale(1) } 25% { transform:scale(calc(1 + var(--s,.08)),calc(1 - var(--s,.08))) }
-  50% { transform:scale(calc(1 - var(--s,.08) * .7),calc(1 + var(--s,.08) * .7)) }
-  75% { transform:scale(calc(1 + var(--s,.08) * .3),calc(1 - var(--s,.08) * .3)) } 100% { transform:scale(1) } }
-.ring::after { content:""; position:absolute; inset:0; border-radius:50%; border:2px solid var(--ac); opacity:0; pointer-events:none }
-.ring.burst::after { animation:burst 1s cubic-bezier(.2,.7,.2,1) }
-@keyframes burst { from { opacity:.9; transform:scale(1) } to { opacity:0; transform:scale(2.4) } }
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation; box-shadow:0 8px 22px -12px rgba(0,0,0,.38) }
+.ring:focus-visible { outline:2px solid var(--ac); outline-offset:4px }
 .orb { position:absolute; inset:0; overflow:hidden; border-radius:50%; animation:blob 7s ease-in-out infinite alternate;
   box-shadow:0 10px 28px -12px rgba(0,0,0,.4) }
 @keyframes blob { to { border-radius:47% 53% 51% 49% / 52% 48% 53% 47% } }
@@ -85,12 +78,6 @@ header.open .tx { opacity:0; transform:translateX(28px); filter:blur(8px); point
 @keyframes glint { 0%,55% { background-position:100% 0 } 100% { background-position:0 0 } }
 
 /* 对话气泡 */
-#bub { position:absolute; left:0; bottom:calc(100% + 12px); max-width:min(300px,100%); padding:8px 14px; border-radius:14px; font-size:.85rem; line-height:1.5;
-  background:var(--glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid var(--line);
-  opacity:0; transform:translateY(8px) scale(.96); transform-origin:30px 100%; transition:.4s cubic-bezier(.3,1.4,.5,1); pointer-events:none }
-#bub.show { opacity:1; transform:none }
-#bub::after { content:""; position:absolute; left:30px; bottom:-5px; width:8px; height:8px; background:var(--bg); border:1px solid var(--line); border-top:0; border-left:0; transform:rotate(45deg) }
-
 /* 条形码：从头像向右弹出 */
 #bc { position:absolute; left:calc(var(--av) + 22px); right:0; top:50%; display:flex; flex-direction:column; align-items:flex-start; gap:8px;
   opacity:0; transform:translate(-30px,-50%); clip-path:inset(-8px 100% -8px -8px); pointer-events:none; cursor:pointer;
@@ -172,17 +159,69 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
 .sk { height:62px; border-bottom:1px solid var(--line); background:linear-gradient(90deg,var(--line) 30%,transparent 50%,var(--line) 70%) 100% 0/300% 100%; animation:sh 1.4s linear infinite }
 @keyframes sh { to { background-position:0 0 } }
 
+/* ⓘ 信息磁贴与收纳槽：磁贴视觉尺寸 24px，触控区域额外扩大 */
+#ibDock { position:absolute; top:calc(100% + 14px); right:0; flex:none; width:42px; height:42px; display:grid; place-items:center; cursor:pointer; pointer-events:auto;
+  border:1px solid var(--line); border-radius:50%; background:var(--glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.08),0 5px 18px rgba(0,0,0,.08); pointer-events:auto; transition:border-color .25s,box-shadow .25s }
+#ibDock::before { content:""; position:absolute; inset:5px; border:1px dashed color-mix(in srgb,var(--ac) 55%,var(--line)); border-radius:50%; opacity:.7; transition:opacity .25s,border-color .25s }
+#ibDock::after { content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,var(--g1),transparent 68%); opacity:.12 }
+#ibDock.stowed { border-color:color-mix(in srgb,var(--ac) 65%,var(--line)); box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 10%,transparent),0 0 16px color-mix(in srgb,var(--ac) 24%,transparent) }
+#ibDock.stowed::after { animation:dockPulse 1.6s ease-in-out infinite }
+#ibDock.ready { border-color:var(--ac); box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 12%,transparent),0 0 22px color-mix(in srgb,var(--ac) 34%,transparent) }
+#ibDock.ready::before { border-style:solid; opacity:1; animation:dockReady .7s ease-in-out infinite alternate }
+@keyframes dockPulse { 0%,100% { opacity:.12; transform:scale(.78) } 50% { opacity:.72; transform:scale(1.04) } }
+@keyframes dockReady { to { opacity:.35; transform:scale(.86) } }
+#ib { position:fixed; left:var(--x,10px); top:var(--y,10px); z-index:60; width:24px; height:24px;
+  appearance:none; -webkit-appearance:none; padding:0; display:grid; place-items:center; border:1px solid var(--line);
+  border-radius:50%; color:var(--fg); opacity:.82; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;
+  -webkit-tap-highlight-color:transparent; background:var(--glass); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
+  box-shadow:0 2px 7px rgba(0,0,0,.12); outline:none; transition:opacity .2s,color .2s,border-color .2s,box-shadow .2s,background .2s }
+/* 透明扩展区不改变 24px 外观，也不改变坐标基准 */
+#ib::before { content:""; position:absolute; inset:-8px; border-radius:50%; background:transparent }
+#ib:focus-visible { outline:2px solid var(--ac); outline-offset:4px }
+:root[data-theme=dark] #ib:not(.hit):not(.docked) { color:#d0cec8; opacity:.9; border-color:rgba(255,255,255,.28); background:rgba(32,32,36,.88); box-shadow:0 2px 9px rgba(0,0,0,.42) }
+:root:not([data-theme=dark]) #ib:not(.hit):not(.docked) { color:#38352f; opacity:.88; border-color:rgba(20,20,20,.24) }
+#ib.drag { opacity:1; cursor:grabbing; transition:none; box-shadow:0 4px 12px rgba(0,0,0,.22) }
+.gi { position:relative; z-index:1; display:block; border:0; width:auto; height:auto; font:italic 700 14px/1 Georgia,serif; pointer-events:none }
+#ib.hit { opacity:1; color:var(--ac); border-color:var(--ac); background:var(--glass);
+  animation:recognizedGlow 1.8s ease-in-out infinite }
+@keyframes recognizedGlow {
+  0%,100% { box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 10%,transparent),0 0 5px color-mix(in srgb,var(--ac) 34%,transparent) }
+  50% { box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 16%,transparent),0 0 15px color-mix(in srgb,var(--ac) 72%,transparent) }
+}
+#ib.docked { color:var(--ac); border-color:color-mix(in srgb,var(--ac) 65%,var(--line)); cursor:grab;
+  animation:stowedBlink 1.6s ease-in-out infinite }
+@keyframes stowedBlink {
+  0%,100% { opacity:.48; box-shadow:0 0 0 1px color-mix(in srgb,var(--ac) 10%,transparent),0 0 4px color-mix(in srgb,var(--ac) 22%,transparent) }
+  50% { opacity:1; box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 18%,transparent),0 0 13px color-mix(in srgb,var(--ac) 58%,transparent) }
+}
+.ih:not(.row) { outline:1px dashed color-mix(in srgb,var(--ac) 62%,transparent); outline-offset:3px; border-radius:4px }
+.row.ih { background:color-mix(in srgb,var(--ac) 8%,transparent) }
+#ibHint { position:fixed; left:0; top:0; z-index:42; width:max-content; max-width:min(250px,calc(100vw - 28px)); padding:8px 12px; border:1px solid var(--line); border-radius:12px;
+  color:var(--fg); background:var(--glass); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:0 8px 24px rgba(0,0,0,.12);
+  font-size:.78rem; line-height:1.45; opacity:0; transform:translateY(5px); pointer-events:none; transition:opacity .2s,transform .2s }
+#ibHint.on { opacity:1; transform:none }
+#ibc { position:fixed; left:0; top:0; z-index:41; width:min(300px,calc(100vw - 24px)); padding:14px 16px; border:1px solid var(--line); border-radius:14px;
+  background:color-mix(in srgb,var(--bg) 90%,transparent); backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2);
+  box-shadow:0 24px 60px -20px rgba(0,0,0,.5); opacity:0; scale:.08; pointer-events:none; transform-origin:var(--ox,50%) var(--oy,100%);
+  transition:opacity .16s ease,scale .32s cubic-bezier(.2,.85,.25,1); will-change:opacity,scale }
+#ibc.on { opacity:1; scale:1; pointer-events:auto }
+#ibc h3 { margin:0 0 4px; font:600 1rem/1.4 "Iowan Old Style","Songti SC","Noto Serif SC",Georgia,serif }
+#ibc p { margin:0; font-size:.9rem; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere }
+#ibc .mt { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:10px; font:.74rem ui-monospace,Menlo,monospace; color:var(--mute) }
+#ibc a { display:inline-block; margin-top:10px; font:600 .78rem ui-monospace,Menlo,monospace; color:var(--ac); text-decoration:none }
+#ibc a:hover { text-decoration:underline; text-underline-offset:3px }
 @media (prefers-reduced-motion:reduce) { *, ::before, ::after { animation:none !important; transition:none !important } h1 { color:var(--fg) } }
-@media (max-width:480px) { main { padding-top:96px } :root { --av:72px } header { gap:16px } }
+@media (max-width:480px) { main { padding-top:96px } :root { --av:72px } header { gap:16px } .bar { gap:6px; right:max(12px,env(safe-area-inset-right)) } #ibDock { width:38px; height:38px; top:calc(100% + 12px) } }
 </style>
 </head>
 <body>
 <div class="bar">
-  <div id="lang" class="seg" role="group" aria-label="Language">
+  <div id="lang" class="seg" role="group" aria-label="Language" data-info="lang">
     <i></i>
     <button data-l="zh">中</button><button data-l="ja">日</button><button data-l="en">EN</button>
   </div>
-  <button id="theme" class="tg" aria-label="Theme">
+  <button id="theme" class="tg" aria-label="Theme" data-info="theme">
     <svg viewBox="0 0 24 24" fill="none">
       <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
         <rect width="24" height="24" fill="#fff"/><circle class="cut" cx="12" cy="12" r="8" fill="#000"/>
@@ -193,13 +232,13 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
       </g>
     </svg>
   </button>
+  <div id="ibDock" role="button" tabindex="0" aria-label="收纳槽；连点两次可收回磁贴" title="连点两次可收回磁贴"></div>
 </div>
 
 <main>
   <header>
-    <div id="bub" role="status" aria-live="polite"></div>
     <div class="f" style="--i:0">
-      <div id="av" class="ring" role="button" tabindex="0" aria-label="Avatar">
+      <div id="av" class="ring" role="button" tabindex="0" aria-label="查看简介" aria-expanded="false" aria-controls="hi" data-info="av">
         <div class="orb"><img src="https://github.com/Ameee-Dev.png" alt="Ameee-Dev"><div class="rfw"><img class="rf" src="https://github.com/Ameee-Dev.png" alt=""></div><i class="gl"></i></div>
       </div>
     </div>
@@ -210,23 +249,27 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
     <div id="bc"><svg id="bars" aria-hidden="true"></svg><div id="code"></div></div>
   </header>
   <div id="hi" class="hi"><div><p><small id="kick"></small><span id="hello"></span></p></div></div>
-  <a class="link f" style="--i:3" href="https://github.com/Ameee-Dev">github.com/Ameee-Dev</a>
+  <a class="link f" style="--i:3" href="https://github.com/Ameee-Dev" data-info="gh">github.com/Ameee-Dev</a>
 
   <section class="f" style="--i:4">
-    <div class="hd">
+    <div class="hd" data-info="projects">
             <h2 data-t="projects"></h2><span id="cnt"></span>
     </div>
     <div class="tools">
-      <div id="flt" class="chips">
+      <div id="flt" class="chips" data-info="flt">
         <button data-f="all" class="on"><span data-t="all"></span><em></em></button>
         <button data-f="live"><span data-t="live"></span><em></em></button>
         <button data-f="src"><span data-t="src"></span><em></em></button>
       </div>
-      <input id="q" class="sr" type="search" autocomplete="off" aria-label="Search">
+      <input id="q" class="sr" data-info="q" type="search" autocomplete="off" aria-label="Search">
     </div>
     <div id="repos"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
   </section>
 </main>
+
+<button id="ib" type="button" aria-label="Info"><span class="gi" aria-hidden="true">i</span></button>
+<div id="ibHint" role="status" aria-live="polite"></div>
+<div id="ibc" role="dialog"></div>
 
 <div id="pv"><span id="pvn"></span></div>
 
@@ -252,7 +295,7 @@ function apply() {
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[lang][e.dataset.t]);
   $('#lang').style.setProperty('--k', Object.keys(T).indexOf(lang));
   document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
-  $('#q').placeholder = T[lang].ph;
+  $('#q').placeholder = T[lang].ph; $('#ib').setAttribute('aria-label', IU[lang].drag); $('#ibDock').setAttribute('aria-label', IU[lang].dockLabel); $('#ibDock').title = IU[lang].dockLabel;
   if (loaded && drawn !== lang) draw();
   $('#sl').innerHTML = '^_^<span class="wv">/</span>';
   $('#kick').textContent = X[lang].k;
@@ -269,10 +312,7 @@ $('#theme').onclick = e => {
     { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${d}px at ${x}px ${y}px)`] },
     { duration: 750, easing: 'cubic-bezier(.65,0,.2,1)', pseudoElement: '::view-transition-new(root)' }));
 };
-$('#lang').onclick = e => { const l = e.target.dataset.l; if (l) { lang = l; set('lang', l); apply(); } };
-
-// 鼠标柔光
-addEventListener('pointermove', e => { root.style.setProperty('--mx', e.clientX + 'px'); root.style.setProperty('--my', e.clientY + 'px'); });
+$('#lang').onclick = e => { const l = e.target.dataset.l; if (l) { lang = l; set('lang', l); closeInfo(); apply(); } };
 
 // ===== 项目列表 =====
 const hs = s => [...s].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
@@ -301,7 +341,7 @@ function draw() {
   $('#cnt').textContent = String(R.length).padStart(2, '0');
   em[0].textContent = R.length; em[1].textContent = nl; em[2].textContent = R.length - nl;
   $('#repos').innerHTML = R.map((r, i) =>
-    `<a class="row${first ? ' f' : ''}" style="--i:${i}" data-i="${i}" href="${encodeURI(r.u)}" target="_blank" rel="noopener">
+    `<a class="row${first ? ' f' : ''}" style="--i:${i}" data-info="repo" data-i="${i}" href="${encodeURI(r.u)}" target="_blank" rel="noopener">
       <span class="ix">${String(i + 1).padStart(2, '0')}</span>
       <span class="mn"><b>${esc(r.name)}</b><span class="ds">${esc(r.desc)}</span></span>
       <span class="lg">${r.lang ? `<i style="background:hsl(${hs(r.lang) % 360} 50% 58%)"></i>${esc(r.lang)}` : ''}</span>
@@ -313,7 +353,7 @@ function filter() {
   let c = 0;
   document.querySelectorAll('#repos .row').forEach(a => { const r = R[a.dataset.i],
     ok = (flt === 'all' || (flt === 'live') === !!r.lv) && (!qs || r.q.includes(qs)); a.hidden = !ok; c += ok; });
-  $('#none').hidden = !!c;
+  $('#none').hidden = !!c; requestAnimationFrame(() => window.probe && probe());
 }
 $('#flt').onclick = e => { const b = e.target.closest('button'); if (!b) return; flt = b.dataset.f;
   document.querySelectorAll('#flt button').forEach(x => x.classList.toggle('on', x === b)); filter(); };
@@ -348,20 +388,14 @@ rp.addEventListener('pointermove', e => {
 });
 rp.addEventListener('pointerleave', pvHide);
 
-// 头像彩蛋：戳 47 下
+// 头像点击后展开简介与联系信息；再次点击收起。
 const M = 'ame-inbox@outlook.com';
 const X = {
-  zh: { k:'契约已接受', h:'如果你也玩《HITMAN World of Assassination》，欢迎在 {m} 留言，与我同乐。',
-    q:[[1,'?'],[3,'??'],[6,'……'],[10,'你应该知道，我并不是粘滞键……'],[16,'即使戳2,147,483,647下也不会有什么的。'],[22,'你的食指还好吗？'],[29,'手速不错，可惜我不会躲。'],[36,'我也在数，别数乱了。'],[42,'快了，稳住。'],[46,'下一下，信我。']],
-    a:['够了，去玩一局吧。','再戳也不会有第二个条码。','47，刚刚好。'] },
-  ja: { k:'契約成立', h:'あなたも『HITMAN World of Assassination』を遊んでいるなら、{m} までメッセージをどうぞ。一緒に楽しみましょう。',
-    q:[[1,'？'],[3,'？？'],[6,'……'],[10,'念のため言っておくと、僕はスティッキーキーじゃありません……'],[16,'2,147,483,647回つついても、何も起きませんよ。'],[22,'指、大丈夫ですか？'],[29,'指さばき、お見事。でも避けられません。'],[36,'僕も数えてます。数え間違えないで。'],[42,'もうすぐ。落ち着いて。'],[46,'次の一回、信じて。']],
-    a:['もう十分です。','何回つついても、バーコードは一つだけ。','47、ちょうどいい。'] },
-  en: { k:'Contract accepted', h:'If you play HITMAN World of Assassination too, drop me a line at {m}. Let\u2019s have some fun together.',
-    q:[[1,'?'],[3,'??'],[6,'...'],[10,'For the record, I\u2019m not a sticky key...'],[16,'Even 2,147,483,647 pokes won\u2019t do anything.'],[22,'Is your finger okay?'],[29,'Nice reflexes. I still can’t dodge.'],[36,'I’m counting too. Don’t lose track.'],[42,'Almost. Steady now.'],[46,'Next one. Trust me.']],
-    a:['Enough. Go play a round.','No second barcode, no matter how many pokes.','47. Just right.'] }
+  zh: { k:'关于 / ABOUT', h:'这里整理了我的个人项目和一些小实验。欢迎通过 {m} 联系我；如果你也玩《HITMAN World of Assassination》，也可以聊聊。' },
+  ja: { k:'プロフィール', h:'個人プロジェクトや小さな実験をまとめています。{m} から気軽にご連絡ください。『HITMAN World of Assassination』の話題も歓迎です。' },
+  en: { k:'ABOUT', h:'This is where I collect personal projects and small experiments. Feel free to email me at {m}; I’m also happy to chat about HITMAN: World of Assassination.' }
 };
-const av = $('#av'), hd = $('header'), bub = $('#bub');
+const av = $('#av'), hd = $('header');
 const CODE = '640509-040147';
 const C39 = { '0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn',
   '7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','-':'nwnnnnwnw','*':'nwnnwnwnn' };
@@ -375,28 +409,226 @@ function decode(on) {
     el.textContent = [...CODE].map((c, i) => c === '-' || t > 350 + i * 80 ? c : Math.random() * 10 | 0).join('');
     if (t > 350 + CODE.length * 80) clearInterval(dt); }, 45); }, 800);
 }
-let n = 0, open = false, bt;
-const say = t => { bub.textContent = t; bub.classList.remove('show'); void bub.offsetWidth; bub.classList.add('show');
-  clearTimeout(bt); bt = setTimeout(() => bub.classList.remove('show'), 2600); };
+let open = false;
 function show(on) {
-  open = on; hd.classList.toggle('open', on); $('#hi').classList.toggle('open', on); decode(on);
-  if (on) { bub.classList.remove('show'); av.classList.remove('burst'); void av.offsetWidth; av.classList.add('burst'); }
-  else { n = 0; av.style.setProperty('--p', 0); }
+  open = on;
+  hd.classList.toggle('open', on);
+  $('#hi').classList.toggle('open', on);
+  av.setAttribute('aria-expanded', String(on));
+  decode(on);
 }
-function poke() {
-  if (!open) n++;
-  const p = Math.min(n / 47, 1);
-  av.style.setProperty('--p', p); av.style.setProperty('--s', .07 + .08 * p);
-  av.classList.remove('pk'); void av.offsetWidth; av.classList.add('pk');
-  if (open) return say(X[lang].a[Math.random() * 3 | 0]);
-  if (n === 47) return show(true);
-  const q = X[lang].q.find(q => q[0] === n); if (q) say(q[1]);
-}
-av.onclick = poke;
-av.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } };
+function toggleAvatar() { show(!open); }
+av.onclick = toggleAvatar;
+av.onkeydown = e => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAvatar(); }
+};
 $('#bc').onclick = () => show(false);
 addEventListener('pointermove', e => { const r = av.getBoundingClientRect();
   av.style.setProperty('--ang', Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI + 270 + 'deg'); });
+
+// ===== ⓘ 信息磁贴：优先读取 data-info，其余内容按 DOM 语义自动识别 =====
+// 自定义内容可提供 data-info-title / data-info-description；不写 INFO 条目也能显示。
+// 普通链接、按钮、标题、段落、卡片等会自动提取可访问名称、标题和文本。
+const INFO = {
+  av:       { zh:['头像','点击头像展开简介和联系方式，再点一次收起。'], ja:['アイコン','クリックするとプロフィールと連絡先を表示します。もう一度クリックすると閉じます。'], en:['Avatar','Click to show the introduction and contact details; click again to close.'] },
+  gh:       { zh:['GitHub 主页','公开项目的代码仓库。点击访问。'], ja:['GitHub','公開プロジェクトのリポジトリです。クリックして開きます。'], en:['GitHub','My public repositories. Select to visit.'] },
+  theme:    { zh:['主题','切换浅色与深色外观。'], ja:['テーマ','ライト / ダーク表示を切り替えます。'], en:['Theme','Switch between light and dark appearance.'] },
+  lang:     { zh:['语言','切换中文、日本語和 English。'], ja:['言語','中文・日本語・English を切り替えます。'], en:['Language','Switch between Chinese, Japanese and English.'] },
+  flt:      { zh:['项目筛选','按在线体验或源码仓库筛选项目。'], ja:['プロジェクトの絞り込み','オンライン版またはソースコードで絞り込めます。'], en:['Project filters','Filter projects by live demos or source repositories.'] },
+  q:        { zh:['项目搜索','按项目名称、简介或开发语言搜索。按 / 可快速定位搜索框。'], ja:['プロジェクト検索','名前・説明・使用言語で検索できます。/ キーで検索欄に移動します。'], en:['Project search','Search by project name, description or language. Press / to focus the search field.'] },
+  projects: { zh:['个人项目','项目列表自动同步自 GitHub。在线项目支持悬停预览，点击名称可打开。'], ja:['個人プロジェクト','GitHub から自動同期します。オンライン公開されている項目はホバーでプレビューできます。'], en:['Personal projects','The list syncs from GitHub. Live projects support hover previews; select a project to open it.'] }
+};
+const IU = {
+  zh: {
+    tip:'将磁贴拖动到页面内容上。检测到可读取信息后，磁贴会高亮；松开后点击即可查看说明。',
+    no:'暂无补充说明', open:'打开', live:'在线体验', src:'仅提供源码', drag:'信息磁贴，可拖动', dockLabel:'收纳槽；连点两次可收回磁贴',
+    generic:'该内容暂无可读取的补充信息。', link:'链接', button:'按钮', field:'输入项', section:'内容区',
+    docked:'信息磁贴当前处于收纳状态，暂不可使用。请将其拖出收纳槽以恢复识别功能。',
+    returned:'信息磁贴已收纳。拖出收纳槽后即可继续识别页面内容。',
+    released:'信息磁贴已启用。请将其移动到页面内容上，以识别可读取的信息。'
+  },
+  ja: {
+    tip:'磁石をページ上の項目までドラッグしてください。読み取り可能な情報を検出すると点灯します。離した後にタップすると説明を表示します。',
+    no:'補足説明はありません', open:'開く', live:'オンライン体験', src:'ソースコードのみ', drag:'ドラッグ可能な情報マグネット', dockLabel:'収納スペース。2回タップするとマグネットを戻せます',
+    generic:'この項目には読み取り可能な補足情報がありません。', link:'リンク', button:'ボタン', field:'入力項目', section:'コンテンツ',
+    docked:'情報マグネットは収納中のため使用できません。収納スペースの外へドラッグすると、再び情報を認識できます。',
+    returned:'情報マグネットを収納しました。外へドラッグすると、ページ上の情報を再び認識できます。',
+    released:'情報マグネットを有効にしました。ページ上の項目に移動して、読み取り可能な情報を検出してください。'
+  },
+  en: {
+    tip:'Drag the magnet over page content. It highlights when readable information is detected; release it, then click to view the details.',
+    no:'No additional description', open:'Open', live:'Live demo', src:'Source code only', drag:'Draggable information magnet', dockLabel:'Dock; double-click to return the magnet',
+    generic:'No additional readable information is available for this item.', link:'Link', button:'Button', field:'Input', section:'Content',
+    docked:'The information magnet is inactive while docked. Drag it out of the dock to resume content detection.',
+    returned:'The information magnet is docked. Drag it out to resume detecting page content.',
+    released:'The information magnet is active. Move it over page content to detect readable information.'
+  }
+};
+const ib = $('#ib'), ibc = $('#ibc'), ibDock = $('#ibDock'), ibHint = $('#ibHint');
+const IB_SIZE = 24, IB_EDGE = 8;
+let ix = 0, iy = 0, hit = null, moved = false, docked = false, wasDocked = false, startX = 0, startY = 0, grabX = 0, grabY = 0, hintTimer;
+function dockPosition() {
+  const r = ibDock.getBoundingClientRect();
+  return { x:r.left + (r.width - IB_SIZE) / 2, y:r.top + (r.height - IB_SIZE) / 2 };
+}
+function clampIb() {
+  ix = Math.max(IB_EDGE, Math.min(ix, innerWidth - IB_SIZE - IB_EDGE));
+  iy = Math.max(IB_EDGE, Math.min(iy, innerHeight - IB_SIZE - IB_EDGE));
+  ib.style.setProperty('--x', `${Math.round(ix)}px`); ib.style.setProperty('--y', `${Math.round(iy)}px`);
+}
+function saveIb() { set('ib', JSON.stringify({ fx:ix / Math.max(1, innerWidth - IB_SIZE), fy:iy / Math.max(1, innerHeight - IB_SIZE) })); }
+function setDocked(value, announce=false) {
+  docked = value; set('ibDocked', value ? '1' : '0');
+  ib.classList.toggle('docked', docked); ibDock.classList.toggle('stowed', docked); ibDock.classList.remove('ready'); ib.setAttribute('aria-disabled', String(docked));
+  if (docked) { const p = dockPosition(); ix = p.x; iy = p.y; }
+  clampIb(); hit && hit.classList.remove('ih'); hit = null; ib.classList.remove('hit'); closeInfo();
+  if (announce) flashHint(docked ? IU[lang].returned : IU[lang].released);
+}
+function flashHint(message, anchor = docked ? ibDock : ib) {
+  ibHint.textContent = message; ibHint.classList.add('on');
+  const a = anchor.getBoundingClientRect(), w = ibHint.offsetWidth, h = ibHint.offsetHeight;
+  const x = Math.max(8, Math.min(a.left + a.width/2 - w/2, innerWidth - w - 8));
+  let y = a.top - h - 10; if (y < 8) y = a.bottom + 10;
+  ibHint.style.left = `${x}px`; ibHint.style.top = `${Math.max(8, Math.min(y, innerHeight - h - 8))}px`;
+  clearTimeout(hintTimer); hintTimer = setTimeout(() => ibHint.classList.remove('on'), 3000);
+}
+function updateDockProximity() {
+  const p = dockPosition(), distance = Math.hypot((ix + IB_SIZE/2) - (p.x + IB_SIZE/2), (iy + IB_SIZE/2) - (p.y + IB_SIZE/2));
+  ibDock.classList.toggle('ready', !docked && distance < 52);
+}
+let dockTapCount = 0, dockTapTimer;
+function returnToDock() { if (!docked) setDocked(true, true); }
+ibDock.addEventListener('click', () => {
+  if (docked) return;
+  dockTapCount++; clearTimeout(dockTapTimer);
+  if (dockTapCount >= 2) { dockTapCount = 0; returnToDock(); }
+  else dockTapTimer = setTimeout(() => { dockTapCount = 0; }, 420);
+});
+ibDock.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); returnToDock(); } });
+(() => {
+  const saved = get('ib');
+  docked = get('ibDocked') !== '0';
+  if (!docked && saved) { try { const q = JSON.parse(saved); if (Number.isFinite(q.fx) && Number.isFinite(q.fy)) { ix = q.fx * Math.max(1, innerWidth - IB_SIZE); iy = q.fy * Math.max(1, innerHeight - IB_SIZE); } } catch {} }
+  if (docked) { const p = dockPosition(); ix = p.x; iy = p.y; }
+  clampIb(); ib.classList.toggle('docked', docked); ibDock.classList.toggle('stowed', docked); ib.setAttribute('aria-disabled', String(docked)); updateDockProximity();
+})();
+
+function closeInfo() { ibc.classList.remove('on'); }
+function infoOf(el) {
+  if (!el) return null;
+  const key = el.dataset.info;
+  if (key === 'repo') {
+    const r = R[el.dataset.i];
+    if (!r) return null;
+    return { t:r.name, d:r.desc || IU[lang].no, m:[r.lang, ago(r.d), r.lv ? IU[lang].live : IU[lang].src].filter(Boolean), href:r.u, a:IU[lang].open };
+  }
+  const preset = key && INFO[key] && INFO[key][lang];
+  if (preset) return { t:preset[0], d:preset[1] };
+
+  const text = (el.innerText || el.value || el.getAttribute('placeholder') || '').replace(/\s+/g, ' ').trim();
+  const heading = el.querySelector && el.querySelector('h1,h2,h3,h4,h5,strong,b');
+  const title = el.dataset.infoTitle || el.dataset.title || el.getAttribute('aria-label') || el.getAttribute('title') || el.getAttribute('alt') || (heading && heading.innerText.trim()) || '';
+  const description = el.dataset.infoDescription || el.dataset.description || el.getAttribute('aria-description') || '';
+  const rawHref = el.matches('a[href]') ? el.href : '';
+
+  // 只有存在可读文本、可访问名称、显式说明或有效链接时才视为可识别内容。
+  if (!title && !description && !text && !rawHref) return null;
+
+  const t = title || (text ? (text.length > 52 ? `${text.slice(0,49)}…` : text) : rawHref);
+  const d = description || (text && text !== t ? text : text || title || rawHref);
+  if (!t && !d) return null;
+
+  const href = /^(https?:|mailto:)/i.test(rawHref) ? rawHref : '';
+  return { t, d, href, a:IU[lang].open };
+}
+function showInfo(el, anchor) {
+  if (docked) { flashHint(IU[lang].docked); return; }
+  const o = el ? infoOf(el) : { d:IU[lang].tip };
+  if (!o) return;
+  ibc.innerHTML = (o.t ? `<h3>${esc(o.t)}</h3>` : '') + `<p>${esc(o.d)}</p>` +
+    (o.m && o.m.length ? `<div class="mt">${o.m.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '') +
+    (o.href ? `<a href="${encodeURI(o.href)}" target="_blank" rel="noopener">${esc(o.a)} ↗</a>` : '');
+  const a = (anchor || ib).getBoundingClientRect(), w = ibc.offsetWidth, h = ibc.offsetHeight, cx = a.left + a.width/2;
+  const x = Math.min(Math.max(cx-w/2,8),innerWidth-w-8);
+  let y = a.top-h-12; if (y < 8) y = a.bottom+12; y = Math.max(8,Math.min(y,innerHeight-h-8));
+  ibc.style.transform = `translate(${x}px,${y}px)`;
+  ibc.style.setProperty('--ox',`${cx-x}px`); ibc.style.setProperty('--oy',y>a.top?'0px':`${h}px`);
+  ibc.classList.add('on');
+}
+function targetAtPoint(x,y) {
+  const semantic='a[href],button,input,select,textarea,[role],[tabindex],[aria-label],[title],[data-title],[data-description],[data-info-title],[data-info-description],label,h1,h2,h3,h4,p,li,article,section,figure,details,summary,img[alt]';
+  const excluded='#ib,#ibc,#ibDock,#ibHint,#pv';
+  for (const node of document.elementsFromPoint(x,y)) {
+    if (!(node instanceof Element) || node.closest(excluded)) continue;
+
+    const annotated=node.closest('[data-info]');
+    if (annotated && !annotated.closest(excluded) && infoOf(annotated)) return annotated;
+
+    const meaningful=node.closest(semantic);
+    if (meaningful && !meaningful.closest(excluded) && infoOf(meaningful)) return meaningful;
+
+    for (let parent=node; parent && parent!==document.body; parent=parent.parentElement) {
+      if (!parent.matches('div')) continue;
+      const txt=(parent.innerText||'').replace(/\s+/g,' ').trim();
+      if (txt && txt.length<=240 && infoOf(parent)) return parent;
+    }
+  }
+  return null;
+}
+
+function probe() {
+  if (docked) return;
+  const r = ib.getBoundingClientRect(), target = targetAtPoint(r.left + r.width/2, r.top + r.height/2);
+  if (target === hit) return;
+  if (hit) hit.classList.remove('ih'); hit = target;
+  if (hit) hit.classList.add('ih');
+  ib.classList.toggle('hit', !!hit); closeInfo();
+}
+let probeFrame = 0;
+function probeSoon() { if (probeFrame) return; probeFrame = requestAnimationFrame(() => { probeFrame = 0; probe(); }); }
+addEventListener('scroll', probeSoon, { passive:true });
+addEventListener('resize', () => { if (docked) { const p = dockPosition(); ix=p.x; iy=p.y; } clampIb(); updateDockProximity(); closeInfo(); probeSoon(); });
+ib.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse' && e.button !== 0) return;
+  const rect = ib.getBoundingClientRect(); startX=e.clientX; startY=e.clientY; grabX=e.clientX-rect.left; grabY=e.clientY-rect.top; moved=false; wasDocked=docked;
+  ib.setPointerCapture(e.pointerId);
+});
+ib.addEventListener('pointermove', e => {
+  if (!ib.hasPointerCapture(e.pointerId)) return;
+  if (!moved && Math.hypot(e.clientX-startX,e.clientY-startY)<3) return;
+  if (!moved) { moved=true; ib.classList.add('drag'); closeInfo(); if (docked) setDocked(false); }
+  ix=e.clientX-grabX; iy=e.clientY-grabY; clampIb(); updateDockProximity(); probeSoon();
+});
+function toggleInfo() {
+  if (docked) { flashHint(IU[lang].docked); return; }
+  if (ibc.classList.contains('on')) closeInfo(); else showInfo(hit);
+}
+function endDrag(e, allowClick) {
+  if (!ib.hasPointerCapture(e.pointerId)) return;
+  ib.releasePointerCapture(e.pointerId); ib.classList.remove('drag');
+  if (moved) {
+    const d = dockPosition(), cx=ix+IB_SIZE/2, cy=iy+IB_SIZE/2;
+    const snapped = Math.hypot(cx-(d.x+IB_SIZE/2), cy-(d.y+IB_SIZE/2)) < 36;
+    if (snapped) setDocked(true, true);
+    else { ibDock.classList.remove('ready'); saveIb(); set('ibDocked','0'); probeSoon(); if (wasDocked) flashHint(IU[lang].released); }
+  } else if (allowClick) toggleInfo();
+}
+ib.addEventListener('pointerup', e => endDrag(e,true));
+ib.addEventListener('pointercancel', e => endDrag(e,false));
+ib.onclick = e => { if (e.detail === 0) toggleInfo(); };
+ib.addEventListener('keydown', e => {
+  const d={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key];
+  if (d) { e.preventDefault(); if (docked) setDocked(false); ix+=d[0]; iy+=d[1]; clampIb(); saveIb(); updateDockProximity(); probeSoon(); }
+});
+addEventListener('pointerdown', e => { if (!ibc.contains(e.target) && !ib.contains(e.target)) closeInfo(); });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeInfo();
+  if (e.key.toLowerCase() === 'i' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
+    const el = document.activeElement.closest && document.activeElement.closest('[data-info],a[href],button,[aria-label],[title],h1,h2,h3,p,section,article');
+    if (el) showInfo(el, el);
+  }
+});
+// 首次访问不弹出遮挡提示；磁贴收纳时以柔和脉冲表示当前处于停用状态。
 
 apply();
 </script>
