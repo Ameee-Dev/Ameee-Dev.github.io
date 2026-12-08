@@ -6,6 +6,10 @@
 <title>Ame</title>
 <link rel="icon" href="https://github.com/Ameee-Dev.png">
 <style>
+/* 样式目录：配色与尺寸 → 顶部控制栏 → 头部 → 项目列表 → 信息磁贴 → 明暗面板 → 访问概况 → 响应式 */
+/* 顶部控件尺寸：收纳槽和磁贴共用这一组数值，改这里两者会一起移动 */
+:root { --bar-top:max(12px,env(safe-area-inset-top)); --bar-right:max(12px,env(safe-area-inset-right));
+  --ctl:36px; --dock-gap:12px; --ib:24px }
 /* 配色：纸白 / 墨黑 + 单一金色点缀（取代原来的橙蓝渐变） */
 :root { --bg:#f6f4ef; --fg:#141414; --mute:#77726a; --line:rgba(20,20,20,.12); --ac:#9a7437;
   --g1:rgba(176,141,87,.16); --g2:rgba(90,105,130,.10); --glass:rgba(255,255,255,.55); color-scheme:light }
@@ -23,7 +27,7 @@ body::before { content:""; position:fixed; inset:0; z-index:-1; pointer-events:n
 main { max-width:680px; margin:0 auto; padding:110px 24px 72px }
 
 /* 顶部控制：语言分段器 + 日月切换 */
-.bar { position:fixed; top:max(12px,env(safe-area-inset-top)); right:max(12px,env(safe-area-inset-right)); z-index:50; display:flex; align-items:center; gap:8px }
+.bar { position:fixed; top:var(--bar-top); right:var(--bar-right); height:var(--ctl); isolation:isolate; z-index:50; display:flex; align-items:center; gap:8px }
 .seg, .tg { background:var(--glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid var(--line) }
 .seg { position:relative; display:flex; border-radius:999px; padding:3px }
 .seg i { position:absolute; top:3px; bottom:3px; left:3px; width:40px; border-radius:999px; background:var(--fg);
@@ -31,7 +35,7 @@ main { max-width:680px; margin:0 auto; padding:110px 24px 72px }
 .seg button { position:relative; width:40px; height:28px; border:0; background:none; cursor:pointer;
   font:600 12px/1 system-ui,sans-serif; letter-spacing:.04em; color:var(--mute); transition:color .3s }
 .seg button.on { color:var(--bg) }
-.tg { width:36px; height:36px; border-radius:50%; padding:0; display:grid; place-items:center; color:var(--fg); cursor:pointer; transition:transform .3s, border-color .3s }
+.tg { flex:none; width:var(--ctl); height:var(--ctl); border-radius:50%; padding:0; display:grid; place-items:center; color:var(--fg); cursor:pointer; transition:transform .3s, border-color .3s }
 .tg:hover { border-color:var(--ac); transform:rotate(18deg) }
 .tg svg { width:18px; height:18px; overflow:visible }
 .tg .core { transform-box:fill-box; transform-origin:center; transition:transform .6s cubic-bezier(.4,0,.2,1) }
@@ -51,7 +55,7 @@ main { max-width:680px; margin:0 auto; padding:110px 24px 72px }
 
 /* 头部 */
 :root { --av:88px }
-header { position:relative; display:flex; align-items:center; gap:20px; --u:2.6px }
+header { position:relative; display:flex; align-items:center; gap:20px }
 h1.f { animation:in .9s cubic-bezier(.2,.7,.2,1) calc(var(--i) * .1s) both, sheen 2.2s .6s ease both }
 .tx { transition:opacity .5s, transform .7s cubic-bezier(.2,.7,.2,1), filter .5s }
 header.open .tx { opacity:0; transform:translateX(28px); filter:blur(8px); pointer-events:none }
@@ -77,7 +81,6 @@ header.open .tx { opacity:0; transform:translateX(28px); filter:blur(8px); point
   background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.18) 50%,transparent 58%) 100% 0/300% 100% no-repeat; animation:glint 6s ease-in-out infinite }
 @keyframes glint { 0%,55% { background-position:100% 0 } 100% { background-position:0 0 } }
 
-/* 对话气泡 */
 /* 条形码：从头像向右弹出 */
 #bc { position:absolute; left:calc(var(--av) + 22px); right:0; top:50%; display:flex; flex-direction:column; align-items:flex-start; gap:8px;
   opacity:0; transform:translate(-30px,-50%); clip-path:inset(-8px 100% -8px -8px); pointer-events:none; cursor:pointer;
@@ -119,16 +122,21 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
 #repos { margin-top:4px }
 .tools { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding-bottom:14px; border-bottom:1px solid var(--line) }
 .chips { display:flex; gap:6px }
+.viewBar { display:flex; flex:0 0 auto; align-items:center; gap:2px; padding:2px; border:1px solid var(--line); border-radius:999px; background:color-mix(in srgb,var(--glass) 58%,transparent) }
+.viewBar button { display:inline-flex; align-items:center; justify-content:center; gap:4px; min-height:27px; padding:4px 7px; border:0; border-radius:999px; background:transparent; color:var(--mute); cursor:pointer; font:600 .67rem/1 system-ui,sans-serif; white-space:nowrap; transition:background .22s,color .22s,box-shadow .22s }
+.viewBar button:hover { color:var(--fg) }
+.viewBar button.on { color:var(--fg); background:var(--glass); box-shadow:0 1px 5px rgba(0,0,0,.12),inset 0 0 0 1px var(--line) }
+.viewBar svg { width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.35; stroke-linecap:round; stroke-linejoin:round; flex:none }
 .chips button { border:1px solid var(--line); background:none; border-radius:999px; padding:4px 12px; font:600 .74rem system-ui,sans-serif; color:var(--mute); cursor:pointer; transition:.3s }
 .chips button:hover { border-color:var(--ac) }
 .chips button.on { background:var(--fg); color:var(--bg); border-color:var(--fg) }
 .chips em { font:normal .7rem ui-monospace,Menlo,monospace; opacity:.7; margin-left:6px }
-.sr { margin-left:auto; width:120px; padding:4px 2px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; color:var(--fg); font:.85rem system-ui,sans-serif; transition:width .3s,border-color .3s }
+.sr { margin-left:auto; width:120px; min-width:96px; max-width:190px; flex:1 1 120px; padding:4px 2px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:none; color:var(--fg); font:.85rem system-ui,sans-serif; transition:width .3s,border-color .3s }
 .sr:focus { width:190px; border-color:var(--ac); outline:none }
 .sr::placeholder { color:var(--mute) }
 .row { position:relative; display:grid; grid-template-columns:32px minmax(0,1fr) 104px 84px 84px; align-items:center; gap:0 16px; padding:14px 8px; color:inherit; text-decoration:none;
   border-bottom:1px solid var(--line); transition:background .3s }
-.row[hidden], .empty[hidden] { display:none }
+.row[hidden], .empty[hidden] { display:none !important }   /* 否则双列模式的 display:grid 会让隐藏项重新出现 */
 .row::before { content:""; position:absolute; left:0; top:0; bottom:-1px; width:2px; background:var(--ac); transform:scaleY(0); transition:transform .35s cubic-bezier(.2,.7,.2,1) }
 .row:hover, .row:focus-visible { background:color-mix(in srgb,var(--fg) 4%,transparent) }
 .row:hover::before, .row:focus-visible::before { transform:scaleY(1) }
@@ -142,7 +150,22 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
 .tm { min-width:64px; text-align:right; font:.76rem ui-monospace,Menlo,monospace; color:var(--mute) }
 .bd { justify-self:end; padding:3px 10px; border:1px solid var(--line); border-radius:999px; font:600 .68rem/1.5 ui-monospace,Menlo,monospace; letter-spacing:.08em; color:var(--mute); white-space:nowrap; transition:.3s }
 .row:hover .bd { background:var(--ac); border-color:var(--ac); color:var(--bg) }
+/* 双列卡片：移动端也保持两列，内容使用行数限制避免卡片高度失控 */
+#repos.view-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:14px }
+#repos.view-grid .row { min-width:0; min-height:142px; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto 1fr; align-content:stretch; gap:9px 6px; margin:0; padding:12px; border:1px solid var(--line); border-radius:13px; background:var(--glass) }
+#repos.view-grid .row .ix { grid-column:1; grid-row:1; align-self:center }
+#repos.view-grid .row .bd { grid-column:2; grid-row:1; align-self:center; padding:2px 7px; font-size:.58rem }
+#repos.view-grid .row .mn { grid-column:1/-1; grid-row:2; align-self:start; min-width:0 }
+#repos.view-grid .row .mn b { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; font-size:.91rem; line-height:1.4 }
+#repos.view-grid .row .ds { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; white-space:normal; line-height:1.45; margin-top:4px; font-size:.75rem }
+#repos.view-grid .row .lg, #repos.view-grid .row .tm { display:none }
+#repos.view-grid .empty { grid-column:1/-1 }
+/* 紧凑模式保留单列扫描效率，隐藏次要描述与元数据 */
+#repos.view-compact .row { grid-template-columns:26px minmax(0,1fr) auto; gap:0 10px; padding:9px 8px }
+#repos.view-compact .row .mn b { font-size:.88rem }
+#repos.view-compact .row .ds, #repos.view-compact .row .lg, #repos.view-compact .row .tm { display:none }
 @media (max-width:560px) { .lg, .tm { display:none } .row { grid-template-columns:28px minmax(0,1fr) auto } }
+@media (max-width:360px) { .viewBar button { padding:4px 5px; gap:3px } .viewBar button span { font-size:.62rem } #repos.view-grid { gap:7px } #repos.view-grid .row { padding:10px; min-height:136px } #repos.view-grid .row .bd { font-size:.54rem; padding:2px 5px } }
 
 /* 悬停预览浮层（不占版面） */
 #pv { position:fixed; left:0; top:0; z-index:30; width:320px; height:200px; overflow:hidden; border-radius:14px; border:1px solid var(--line); background:var(--bg);
@@ -160,18 +183,18 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
 @keyframes sh { to { background-position:0 0 } }
 
 /* ⓘ 信息磁贴与收纳槽：磁贴视觉尺寸 24px，触控区域额外扩大 */
-#ibDock { position:absolute; top:calc(100% + 14px); right:0; flex:none; width:42px; height:42px; display:grid; place-items:center; cursor:pointer; pointer-events:auto;
+#ibDock { position:absolute; top:calc(var(--ctl) + var(--dock-gap)); right:0; width:var(--ctl); height:var(--ctl); display:grid; place-items:center; cursor:pointer;
   border:1px solid var(--line); border-radius:50%; background:var(--glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  box-shadow:inset 0 2px 8px rgba(0,0,0,.08),0 5px 18px rgba(0,0,0,.08); pointer-events:auto; transition:border-color .25s,box-shadow .25s }
-#ibDock::before { content:""; position:absolute; inset:5px; border:1px dashed color-mix(in srgb,var(--ac) 55%,var(--line)); border-radius:50%; opacity:.7; transition:opacity .25s,border-color .25s }
+  box-shadow:inset 0 2px 8px rgba(0,0,0,.08),0 5px 18px rgba(0,0,0,.08); touch-action:manipulation; user-select:none; -webkit-tap-highlight-color:transparent; transition:border-color .25s,box-shadow .25s }
+#ibDock::before { content:""; position:absolute; left:50%; top:50%; width:26px; height:26px; transform:translate(-50%,-50%); border:1px dashed color-mix(in srgb,var(--ac) 68%,var(--line)); border-radius:50%; opacity:.78; transition:opacity .25s,border-color .25s }
 #ibDock::after { content:""; position:absolute; inset:0; border-radius:50%; background:radial-gradient(circle,var(--g1),transparent 68%); opacity:.12 }
 #ibDock.stowed { border-color:color-mix(in srgb,var(--ac) 65%,var(--line)); box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 10%,transparent),0 0 16px color-mix(in srgb,var(--ac) 24%,transparent) }
 #ibDock.stowed::after { animation:dockPulse 1.6s ease-in-out infinite }
 #ibDock.ready { border-color:var(--ac); box-shadow:0 0 0 3px color-mix(in srgb,var(--ac) 12%,transparent),0 0 22px color-mix(in srgb,var(--ac) 34%,transparent) }
 #ibDock.ready::before { border-style:solid; opacity:1; animation:dockReady .7s ease-in-out infinite alternate }
 @keyframes dockPulse { 0%,100% { opacity:.12; transform:scale(.78) } 50% { opacity:.72; transform:scale(1.04) } }
-@keyframes dockReady { to { opacity:.35; transform:scale(.86) } }
-#ib { position:fixed; left:var(--x,10px); top:var(--y,10px); z-index:60; width:24px; height:24px;
+@keyframes dockReady { to { opacity:.35; transform:translate(-50%,-50%) scale(.9) } }
+#ib { position:fixed; left:var(--x,10px); top:var(--y,10px); z-index:60; width:var(--ib); height:var(--ib);
   appearance:none; -webkit-appearance:none; padding:0; display:grid; place-items:center; border:1px solid var(--line);
   border-radius:50%; color:var(--fg); opacity:.82; cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none;
   -webkit-tap-highlight-color:transparent; background:var(--glass); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px);
@@ -189,6 +212,9 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
   0%,100% { box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 10%,transparent),0 0 5px color-mix(in srgb,var(--ac) 34%,transparent) }
   50% { box-shadow:0 0 0 4px color-mix(in srgb,var(--ac) 16%,transparent),0 0 15px color-mix(in srgb,var(--ac) 72%,transparent) }
 }
+/* 收纳时直接用样式定位到收纳槽正中心，滚动条出现、屏幕旋转都不会错位 */
+#ib.docked { left:auto; right:calc(var(--bar-right) + (var(--ctl) - var(--ib)) / 2);
+  top:calc(var(--bar-top) + var(--ctl) + var(--dock-gap) + (var(--ctl) - var(--ib)) / 2) }
 #ib.docked { color:var(--ac); border-color:color-mix(in srgb,var(--ac) 65%,var(--line)); cursor:grab;
   animation:stowedBlink 1.6s ease-in-out infinite }
 @keyframes stowedBlink {
@@ -201,18 +227,66 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
   color:var(--fg); background:var(--glass); backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); box-shadow:0 8px 24px rgba(0,0,0,.12);
   font-size:.78rem; line-height:1.45; opacity:0; transform:translateY(5px); pointer-events:none; transition:opacity .2s,transform .2s }
 #ibHint.on { opacity:1; transform:none }
-#ibc { position:fixed; left:0; top:0; z-index:41; width:min(300px,calc(100vw - 24px)); padding:14px 16px; border:1px solid var(--line); border-radius:14px;
-  background:color-mix(in srgb,var(--bg) 90%,transparent); backdrop-filter:blur(14px) saturate(1.2); -webkit-backdrop-filter:blur(14px) saturate(1.2);
-  box-shadow:0 24px 60px -20px rgba(0,0,0,.5); opacity:0; scale:.08; pointer-events:none; transform-origin:var(--ox,50%) var(--oy,100%);
-  transition:opacity .16s ease,scale .32s cubic-bezier(.2,.85,.25,1); will-change:opacity,scale }
-#ibc.on { opacity:1; scale:1; pointer-events:auto }
-#ibc h3 { margin:0 0 4px; font:600 1rem/1.4 "Iowan Old Style","Songti SC","Noto Serif SC",Georgia,serif }
-#ibc p { margin:0; font-size:.9rem; line-height:1.6; white-space:pre-line; overflow-wrap:anywhere }
+#ibc { position:fixed; left:0; top:0; z-index:41; width:min(310px,calc(100vw - 24px)); padding:12px 15px 14px; border:1px solid color-mix(in srgb,var(--ac) 24%,var(--line)); border-radius:17px;
+  background:color-mix(in srgb,var(--bg) 92%,transparent); backdrop-filter:blur(18px) saturate(1.25); -webkit-backdrop-filter:blur(18px) saturate(1.25);
+  box-shadow:0 22px 58px -20px rgba(0,0,0,.58),inset 0 1px 0 color-mix(in srgb,var(--fg) 7%,transparent); opacity:0; scale:.12; filter:blur(5px); pointer-events:none; transform-origin:var(--ox,50%) var(--oy,100%);
+  transition:opacity .2s ease,scale .42s cubic-bezier(.16,1.22,.28,1),filter .32s ease; will-change:opacity,scale,filter }
+#ibc::before { content:""; position:absolute; left:14px; right:14px; top:0; height:2px; border-radius:0 0 3px 3px; background:linear-gradient(90deg,transparent,var(--ac),transparent); opacity:.8 }
+#ibc::after { content:""; position:absolute; left:var(--tail-x,50%); bottom:-6px; width:11px; height:11px; background:color-mix(in srgb,var(--bg) 92%,transparent); border-right:1px solid color-mix(in srgb,var(--ac) 24%,var(--line)); border-bottom:1px solid color-mix(in srgb,var(--ac) 24%,var(--line)); transform:translateX(-50%) rotate(45deg); opacity:0; transition:opacity .22s .06s }
+#ibc.below::after { top:-6px; bottom:auto; transform:translateX(-50%) rotate(225deg) }
+#ibc.on { opacity:1; scale:1; filter:none; pointer-events:auto }
+#ibc.on::after { opacity:1 }
+#ibc .ib-head { display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:20px; margin-bottom:5px }
+#ibc .ib-kicker { color:var(--ac); font:600 .62rem/1 ui-monospace,Menlo,monospace; letter-spacing:.16em; text-transform:uppercase }
+#ibc .ib-close { display:grid; place-items:center; width:24px; height:24px; margin:-3px -6px -3px 0; padding:0; border:0; border-radius:50%; background:transparent; color:var(--mute); font:400 18px/1 system-ui,sans-serif; cursor:pointer; transition:background .2s,color .2s }
+#ibc .ib-close:hover { background:color-mix(in srgb,var(--fg) 8%,transparent); color:var(--fg) }
+#ibc .ib-content { opacity:0; transform:translateY(8px); filter:blur(2px); transition:opacity .22s .04s,transform .3s .04s,filter .24s .04s }
+#ibc.on .ib-content { opacity:1; transform:none; filter:none }
+#ibc h3 { margin:0 0 5px; font:600 1rem/1.4 "Iowan Old Style","Songti SC","Noto Serif SC",Georgia,serif }
+#ibc p { margin:0; font-size:.9rem; line-height:1.65; white-space:pre-line; overflow-wrap:anywhere }
 #ibc .mt { display:flex; flex-wrap:wrap; gap:4px 12px; margin-top:10px; font:.74rem ui-monospace,Menlo,monospace; color:var(--mute) }
 #ibc a { display:inline-block; margin-top:10px; font:600 .78rem ui-monospace,Menlo,monospace; color:var(--ac); text-decoration:none }
 #ibc a:hover { text-decoration:underline; text-underline-offset:3px }
+
+/* 背景明暗旋钮：独立保存浅色 / 深色模式的亮度值 */
+.tone-toggle { color:var(--fg) }
+.tone-toggle svg { width:20px; height:20px; overflow:visible }
+.tone-toggle .needle { transform-origin:12px 12px; transform:rotate(var(--needle-angle,0deg)); transition:transform .28s cubic-bezier(.2,.8,.2,1) }
+.tone-panel { position:absolute; top:calc(100% + 10px); right:44px; z-index:62; width:min(220px,calc(100vw - 56px)); padding:11px 13px 10px; border:1px solid var(--line); border-radius:14px; color:var(--fg); background:color-mix(in srgb,var(--bg) 92%,transparent); backdrop-filter:blur(16px) saturate(1.2); -webkit-backdrop-filter:blur(16px) saturate(1.2); box-shadow:0 16px 38px rgba(0,0,0,.2); opacity:0; visibility:hidden; pointer-events:none; transform:translateY(-6px) scale(.98); transform-origin:top right; transition:opacity .2s,transform .24s,visibility .2s }
+.bar.tone-open .tone-panel { opacity:1; visibility:visible; pointer-events:auto; transform:none }
+.tone-head,.tone-foot { display:flex; align-items:center; justify-content:space-between; gap:8px }
+.tone-head { font-size:.75rem; font-weight:650; letter-spacing:.04em }
+.tone-head output { color:var(--ac); font:600 .72rem ui-monospace,Menlo,monospace }
+#toneRange { display:block; width:100%; height:20px; margin:8px 0 5px; accent-color:var(--ac); cursor:pointer; touch-action:pan-y }
+.tone-foot { font:.62rem ui-monospace,Menlo,monospace; color:var(--mute) }
+.tone-foot code { color:var(--fg); font-size:.68rem; letter-spacing:.04em }
+.tone-mode { margin-top:5px; color:var(--mute); font:.58rem/1.3 ui-monospace,Menlo,monospace; letter-spacing:.1em; text-align:right; text-transform:uppercase }
+
+/* 访问概况：替代建站日历，尺寸稳定，内容不参与磁贴定位 */
+.hero-meta { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px 18px; margin-top:28px }
+.hero-meta .link { margin-top:0 }
+.visit-panel { flex:0 1 310px; min-width:min(270px,100%); padding:10px 12px; border:1px solid var(--line); border-radius:11px;
+  background:color-mix(in srgb,var(--glass) 70%,transparent); box-shadow:inset 0 1px 0 color-mix(in srgb,var(--fg) 5%,transparent) }
+.visit-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:7px; color:var(--mute);
+  font:600 .58rem/1.2 ui-monospace,Menlo,monospace; letter-spacing:.1em; text-transform:uppercase }
+.visit-head span:first-child { color:var(--ac) }
+.visit-body { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:10px }
+.device-meta,.visit-count { min-width:0; display:flex; flex-direction:column; gap:2px }
+.device-meta strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:600 .8rem/1.35 system-ui,sans-serif }
+.device-meta small,.visit-count small { color:var(--mute); font: .62rem/1.35 ui-monospace,Menlo,monospace }
+.visit-count { align-items:flex-end; padding-left:10px; border-left:1px solid var(--line); text-align:right }
+.visit-count strong { color:var(--fg); font:650 1.35rem/1.1 ui-monospace,Menlo,monospace }
+.visit-count small { white-space:nowrap }
+/* 响应式与无障碍 */
+@media (max-width:480px) {
+  :root { --av:72px }
+  main { padding-top:96px }
+  header { gap:16px }
+  .bar { gap:6px }
+  .hero-meta { gap:10px 12px }
+  .visit-panel { flex:1 1 100%; min-width:0 }
+}
 @media (prefers-reduced-motion:reduce) { *, ::before, ::after { animation:none !important; transition:none !important } h1 { color:var(--fg) } }
-@media (max-width:480px) { main { padding-top:96px } :root { --av:72px } header { gap:16px } .bar { gap:6px; right:max(12px,env(safe-area-inset-right)) } #ibDock { width:38px; height:38px; top:calc(100% + 12px) } }
 </style>
 </head>
 <body>
@@ -221,6 +295,14 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
     <i></i>
     <button data-l="zh">中</button><button data-l="ja">日</button><button data-l="en">EN</button>
   </div>
+  <button id="toneToggle" class="tg tone-toggle" type="button" aria-label="背景明暗调节" aria-expanded="false" aria-controls="tonePanel" data-info="brightness" title="背景明暗调节">
+    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <circle cx="12" cy="12" r="8.2" stroke="currentColor" stroke-width="1.4"/>
+      <path class="needle" d="M12 4.5v4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="12" cy="12" r="1.55" fill="currentColor"/>
+      <path d="M6.2 17.8a8.2 8.2 0 0 0 11.6 0" stroke="currentColor" stroke-width="1" opacity=".45"/>
+    </svg>
+  </button>
   <button id="theme" class="tg" aria-label="Theme" data-info="theme">
     <svg viewBox="0 0 24 24" fill="none">
       <mask id="m" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
@@ -232,6 +314,12 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
       </g>
     </svg>
   </button>
+  <div id="tonePanel" class="tone-panel" role="group" aria-labelledby="toneTitle" data-info="brightness">
+    <div class="tone-head"><span id="toneTitle">背景明暗</span><output id="toneValue">82%</output></div>
+    <input id="toneRange" type="range" min="0" max="100" step="1" value="82" aria-label="背景明暗">
+    <div class="tone-foot"><span id="toneMin">暗</span><code id="toneHex">#F6F4EF</code><span id="toneMax">亮</span></div>
+    <div class="tone-mode" id="toneMode"></div>
+  </div>
   <div id="ibDock" role="button" tabindex="0" aria-label="收纳槽；连点两次可收回磁贴" title="连点两次可收回磁贴"></div>
 </div>
 
@@ -249,7 +337,24 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
     <div id="bc"><svg id="bars" aria-hidden="true"></svg><div id="code"></div></div>
   </header>
   <div id="hi" class="hi"><div><p><small id="kick"></small><span id="hello"></span></p></div></div>
-  <a class="link f" style="--i:3" href="https://github.com/Ameee-Dev" data-info="gh">github.com/Ameee-Dev</a>
+  <div class="hero-meta">
+    <a class="link f" style="--i:3" href="https://github.com/Ameee-Dev" data-info="gh">github.com/Ameee-Dev</a>
+    <div id="visitPanel" class="visit-panel f" style="--i:3.5" data-info="visits">
+      <div class="visit-head"><span id="visitTitle">访问概况</span><span id="visitScope">仅此设备</span></div>
+      <div class="visit-body">
+        <div class="device-meta">
+          <span id="deviceLabel">当前设备</span>
+          <strong id="deviceValue">识别中…</strong>
+          <small id="deviceDetail">浏览器信息读取中</small>
+        </div>
+        <div class="visit-count">
+          <span id="visitCountLabel">近 7 日访问</span>
+          <strong id="visitCount">1</strong>
+          <small id="visitCountNote">当前浏览器记录</small>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <section class="f" style="--i:4">
     <div class="hd" data-info="projects">
@@ -260,6 +365,18 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
         <button data-f="all" class="on"><span data-t="all"></span><em></em></button>
         <button data-f="live"><span data-t="live"></span><em></em></button>
         <button data-f="src"><span data-t="src"></span><em></em></button>
+        <button data-f="recent"><span data-t="recent"></span><em></em></button>
+      </div>
+      <div id="viewBar" class="viewBar" role="group" aria-label="Project layout" data-info="view">
+        <button type="button" data-view="list" class="on" aria-pressed="true" title="单列">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h12"/></svg><span data-t="viewList">单列</span>
+        </button>
+        <button type="button" data-view="grid" aria-pressed="false" title="双列">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="5" height="5" rx=".8"/><rect x="9" y="2" width="5" height="5" rx=".8"/><rect x="2" y="9" width="5" height="5" rx=".8"/><rect x="9" y="9" width="5" height="5" rx=".8"/></svg><span data-t="viewGrid">双列</span>
+        </button>
+        <button type="button" data-view="compact" aria-pressed="false" title="紧凑">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12M2 6.5h12M2 10h12M2 13.5h12"/></svg><span data-t="viewCompact">紧凑</span>
+        </button>
       </div>
       <input id="q" class="sr" data-info="q" type="search" autocomplete="off" aria-label="Search">
     </div>
@@ -267,7 +384,7 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
   </section>
 </main>
 
-<button id="ib" type="button" aria-label="Info"><span class="gi" aria-hidden="true">i</span></button>
+<button id="ib" type="button" aria-label="Info" aria-expanded="false" aria-controls="ibc"><span class="gi" aria-hidden="true">i</span></button>
 <div id="ibHint" role="status" aria-live="polite"></div>
 <div id="ibc" role="dialog"></div>
 
@@ -275,27 +392,147 @@ h1 { margin:0; font:600 clamp(1.7rem,5vw,2.3rem)/1.25 "Iowan Old Style","Songti 
 
 <script>
 const T = {
-  zh: { hint:'Ame的公共GitHub展示页', slogan:'众人共建，人人共享。', projects:'个人项目', all:'全部', live:'在线', src:'源码', ph:'搜索  /', empty:'暂无项目' },
-  ja: { hint:'Ameの公開GitHubショーケース', slogan:'みんなで作り、みんなで共有。', projects:'個人プロジェクト', all:'すべて', live:'オンライン', src:'ソース', ph:'検索  /', empty:'プロジェクトはまだありません' },
-  en: { hint:"Ame's Public GitHub Showcase", slogan:'Built by many, shared by all.', projects:'Personal Projects', all:'All', live:'Live', src:'Source', ph:'Search  /', empty:'No projects yet' }
+  zh: { hint:'Ame的公共GitHub展示页', slogan:'众人共建，人人共享。', projects:'个人项目', all:'全部', live:'在线', src:'源码', recent:'最近', ph:'搜索  /', empty:'暂无项目', recentEmpty:'暂无最近访问的项目', viewList:'单列', viewGrid:'双列', viewCompact:'紧凑', viewLabel:'项目排布', visitTitle:'访问概况', visitScope:'仅此设备', deviceLabel:'当前设备', visitCountLabel:'近 7 日访问', visitCountNote:'当前浏览器记录', tone:'背景明暗', toneMin:'暗', toneMax:'亮', toneDark:'暗色模式', toneLight:'亮色模式' },
+  ja: { hint:'Ameの公開GitHubショーケース', slogan:'みんなで作り、みんなで共有。', projects:'個人プロジェクト', all:'すべて', live:'オンライン', src:'ソース', recent:'最近', ph:'検索  /', empty:'プロジェクトはまだありません', recentEmpty:'最近アクセスしたプロジェクトはありません', viewList:'1列', viewGrid:'2列', viewCompact:'コンパクト', viewLabel:'表示レイアウト', visitTitle:'アクセス状況', visitScope:'この端末のみ', deviceLabel:'現在の端末', visitCountLabel:'過去7日間', visitCountNote:'このブラウザーで記録', tone:'背景の明るさ', toneMin:'暗', toneMax:'明', toneDark:'ダークモード', toneLight:'ライトモード' },
+  en: { hint:"Ame's Public GitHub Showcase", slogan:'Built by many, shared by all.', projects:'Personal Projects', all:'All', live:'Live', src:'Source', recent:'Recent', ph:'Search  /', empty:'No projects yet', recentEmpty:'No recently visited projects', viewList:'List', viewGrid:'Grid', viewCompact:'Compact', viewLabel:'Project layout', visitTitle:'VISIT OVERVIEW', visitScope:'THIS DEVICE', deviceLabel:'Current device', visitCountLabel:'Last 7 days', visitCountNote:'This browser only', tone:'Background lightness', toneMin:'DIM', toneMax:'BRIGHT', toneDark:'DARK MODE', toneLight:'LIGHT MODE' }
 };
-const $ = s => document.querySelector(s), root = document.documentElement;
+/* 脚本目录：1 工具与状态 → 2 访问概况 → 3 语言/主题/明暗 → 4 项目列表 → 5 悬停预览 → 6 头像 → 7 信息磁贴 → 8 启动 */
+
+// ===== 1. 工具与状态 =====
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)], root = document.documentElement;
 const esc = s => new Option(s || '').innerHTML;
 const get = k => { try { return localStorage.getItem(k) } catch {} };
 const set = (k, v) => { try { localStorage.setItem(k, v) } catch {} };
 const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-
 let lang = T[get('lang')] ? get('lang') : ({ zh:'zh', ja:'ja' }[navigator.language.slice(0, 2)] || 'en');
 let theme = get('theme') || (matchMedia('(prefers-color-scheme:dark)').matches ? 'dark' : 'light');
+let viewMode = ['list','grid','compact'].includes(get('projectView')) ? get('projectView') : 'list';
+
+// ===== 2. 访问概况 =====
+// 访问统计与设备识别仅使用当前浏览器公开信息，并保存在本地，不上传设备标识。
+const SITE_VISITS_KEY = 'siteVisitsV1';
+const SITE_SESSION_KEY = 'siteVisitSessionV1';
+const SEVEN_DAYS = 7 * 86400000;
+function readVisitTimes() {
+  try {
+    const value = JSON.parse(get(SITE_VISITS_KEY) || '[]');
+    return Array.isArray(value) ? value.filter(Number.isFinite) : [];
+  } catch { return []; }
+}
+function registerSiteVisit() {
+  const now = Date.now();
+  const times = readVisitTimes().filter(t => t <= now && now - t <= 30 * 86400000);
+  let lastSessionAt = 0;
+  try {
+    lastSessionAt = Number(sessionStorage.getItem(SITE_SESSION_KEY)) || 0;
+    sessionStorage.setItem(SITE_SESSION_KEY, String(now));
+  } catch {}
+  // 同一标签页 30 分钟内的刷新合并为一次访问会话。
+  if (!lastSessionAt || now - lastSessionAt >= 30 * 60 * 1000) times.push(now);
+  set(SITE_VISITS_KEY, JSON.stringify(times));
+  return times;
+}
+let siteVisitTimes = registerSiteVisit();
+const weeklyVisits = () => siteVisitTimes.filter(t => Date.now() - t >= 0 && Date.now() - t < SEVEN_DAYS).length;
+function deviceSummary() {
+  const ua = navigator.userAgent || '';
+  const platform = navigator.platform || '';
+  const isTablet = /ipad|tablet|playbook|silk/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  const isMobile = !isTablet && /mobile|iphone|ipod|android/i.test(ua);
+  const kind = isTablet ? 'tablet' : isMobile ? 'mobile' : 'desktop';
+  let os = 'Unknown OS';
+  if (/windows nt/i.test(ua)) os = 'Windows';
+  else if (/android/i.test(ua)) os = 'Android';
+  else if (/iphone|ipad|ipod/i.test(ua) || (/macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) os = 'iOS / iPadOS';
+  else if (/mac os x|macintosh/i.test(ua) || /mac/i.test(platform)) os = 'macOS';
+  else if (/linux/i.test(ua) || /linux/i.test(platform)) os = 'Linux';
+  let browser = 'Browser';
+  if (/edg(e|a|ios)?\//i.test(ua)) browser = 'Edge';
+  else if (/opr\//i.test(ua)) browser = 'Opera';
+  else if (/samsungbrowser/i.test(ua)) browser = 'Samsung Internet';
+  else if (/firefox\/|fxios\//i.test(ua)) browser = 'Firefox';
+  else if (/chrome\/|crios\//i.test(ua) && !/edg(e|a|ios)?\//i.test(ua)) browser = 'Chrome';
+  else if (/safari\//i.test(ua)) browser = 'Safari';
+  const labels = {
+    zh:{ mobile:'移动设备', tablet:'平板设备', desktop:'桌面设备' },
+    ja:{ mobile:'モバイル', tablet:'タブレット', desktop:'デスクトップ' },
+    en:{ mobile:'Mobile', tablet:'Tablet', desktop:'Desktop' }
+  };
+  const screenSize = (screen && screen.width && screen.height) ? `${screen.width} × ${screen.height}` : '—';
+  return { main:`${labels[lang][kind]} · ${os}`, detail:`${browser} · ${screenSize} px` };
+}
+function renderVisitorPanel() {
+  const device = deviceSummary();
+  $('#visitTitle').textContent = T[lang].visitTitle;
+  $('#visitScope').textContent = T[lang].visitScope;
+  $('#deviceLabel').textContent = T[lang].deviceLabel;
+  $('#deviceValue').textContent = device.main;
+  $('#deviceDetail').textContent = device.detail;
+  $('#visitCountLabel').textContent = T[lang].visitCountLabel;
+  $('#visitCount').textContent = String(weeklyVisits());
+  $('#visitCountNote').textContent = T[lang].visitCountNote;
+}
+addEventListener('storage', e => {
+  if (e.key === SITE_VISITS_KEY) { siteVisitTimes = readVisitTimes(); renderVisitorPanel(); }
+  if (e.key === PROJECT_HISTORY_KEY) {
+    projectHistory = readProjectHistory(); syncFilterCounts();
+    if (flt === 'recent') filter();
+  }
+});
+// ===== 3. 语言 / 主题 / 明暗 =====
+function syncViewMode() {
+  const box = $('#repos'); if (!box) return;
+  box.classList.toggle('view-grid', viewMode === 'grid');
+  box.classList.toggle('view-compact', viewMode === 'compact');
+  const labels = { list:T[lang].viewList, grid:T[lang].viewGrid, compact:T[lang].viewCompact };
+  $$('#viewBar button').forEach(b => {
+    const active = b.dataset.view === viewMode;
+    b.classList.toggle('on', active); b.setAttribute('aria-pressed', String(active));
+    b.setAttribute('aria-label', labels[b.dataset.view]); b.title = labels[b.dataset.view];
+  });
+}
+function setViewMode(mode) {
+  if (!['list','grid','compact'].includes(mode)) return;
+  viewMode = mode; set('projectView', mode); syncViewMode();
+}
+
+const clampPercent = value => Math.max(0, Math.min(100, Number.isFinite(value) ? value : 50));
+const toneSettings = {
+  light:clampPercent(get('tone-light') === null ? 82 : Number(get('tone-light'))),
+  dark:clampPercent(get('tone-dark') === null ? 16 : Number(get('tone-dark')))
+};
+function toneRgb(mode, value) {
+  const from = mode === 'dark' ? [5,5,6] : [205,194,167];
+  const to = mode === 'dark' ? [48,48,54] : [255,255,255];
+  const t = clampPercent(value) / 100;
+  return from.map((v,i) => Math.round(v + (to[i] - v) * t));
+}
+function rgbHex(rgb) { return '#' + rgb.map(v => v.toString(16).padStart(2,'0')).join('').toUpperCase(); }
+function applyTone() {
+  const value = toneSettings[theme], rgb = toneRgb(theme,value), hex = rgbHex(rgb);
+  root.style.setProperty('--bg', hex);
+  $('#toneRange').value = String(value);
+  $('#toneValue').textContent = `${value}%`;
+  $('#toneHex').textContent = hex;
+  $('#toneMode').textContent = theme === 'dark' ? T[lang].toneDark : T[lang].toneLight;
+  $('#toneToggle').style.setProperty('--needle-angle', `${-135 + value * 2.7}deg`);
+  $('#toneToggle').setAttribute('aria-label', T[lang].tone);
+  $('#toneToggle').title = T[lang].tone;
+  $('#toneRange').setAttribute('aria-label', T[lang].tone);
+}
 
 function apply() {
   root.lang = lang;
   root.dataset.theme = theme;
   document.title = T[lang].hint;
-  document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[lang][e.dataset.t]);
+  $$('[data-t]').forEach(e => e.textContent = T[lang][e.dataset.t]);
   $('#lang').style.setProperty('--k', Object.keys(T).indexOf(lang));
-  document.querySelectorAll('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
+  $$('#lang button').forEach(b => b.classList.toggle('on', b.dataset.l === lang));
   $('#q').placeholder = T[lang].ph; $('#ib').setAttribute('aria-label', IU[lang].drag); $('#ibDock').setAttribute('aria-label', IU[lang].dockLabel); $('#ibDock').title = IU[lang].dockLabel;
+  $('#viewBar').setAttribute('aria-label', T[lang].viewLabel);
+  renderVisitorPanel();
+  $('#toneTitle').textContent = T[lang].tone; $('#toneMin').textContent = T[lang].toneMin; $('#toneMax').textContent = T[lang].toneMax;
+  applyTone(); syncViewMode();
   if (loaded && drawn !== lang) draw();
   $('#sl').innerHTML = '^_^<span class="wv">/</span>';
   $('#kick').textContent = X[lang].k;
@@ -312,12 +549,42 @@ $('#theme').onclick = e => {
     { clipPath: [`circle(0 at ${x}px ${y}px)`, `circle(${d}px at ${x}px ${y}px)`] },
     { duration: 750, easing: 'cubic-bezier(.65,0,.2,1)', pseudoElement: '::view-transition-new(root)' }));
 };
+function setTonePanel(open) {
+  $('.bar').classList.toggle('tone-open', open);
+  $('#toneToggle').setAttribute('aria-expanded', String(open));
+}
+$('#toneToggle').addEventListener('click', () => { setTonePanel(!$('.bar').classList.contains('tone-open')); applyTone(); });
+$('#toneRange').addEventListener('input', e => {
+  toneSettings[theme] = clampPercent(Number(e.target.value));
+  set(`tone-${theme}`, String(toneSettings[theme]));
+  applyTone();
+});
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#tonePanel,#toneToggle')) setTonePanel(false); });
 $('#lang').onclick = e => { const l = e.target.dataset.l; if (l) { lang = l; set('lang', l); closeInfo(); apply(); } };
 
-// ===== 项目列表 =====
+// ===== 4. 项目列表 =====
 const hs = s => [...s].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619), 2166136261) >>> 0;
 const liveUrl = r => /^https?:\/\//.test(r.homepage || '') ? r.homepage : r.has_pages ? `https://${r.owner.login.toLowerCase()}.github.io/${r.name}/` : '';
 let R = [], flt = 'all', qs = '', first = true, loaded = false, drawn;
+const PROJECT_HISTORY_KEY = 'projectRecentV1';
+function readProjectHistory() {
+  try {
+    const value = JSON.parse(get(PROJECT_HISTORY_KEY) || '[]');
+    return Array.isArray(value) ? value.filter(x => x && typeof x.name === 'string' && Number.isFinite(x.at)) : [];
+  } catch { return []; }
+}
+let projectHistory = readProjectHistory();
+function recordProjectVisit(project) {
+  projectHistory = [{ name:project.name, at:Date.now() }, ...projectHistory.filter(x => x.name !== project.name)].slice(0, 30);
+  set(PROJECT_HISTORY_KEY, JSON.stringify(projectHistory));
+  syncFilterCounts();
+  if (flt === 'recent') filter();
+}
+function syncFilterCounts() {
+  const counts = [R.length, R.filter(r => !!r.lv).length, R.filter(r => !r.lv).length,
+    R.filter(r => projectHistory.some(x => x.name === r.name)).length];
+  [...$('#flt').querySelectorAll('em')].forEach((el, i) => { el.textContent = counts[i] ?? 0; });
+}
 
 fetch('https://api.github.com/users/Ameee-Dev/repos?sort=updated')
   .then(r => r.json())
@@ -337,9 +604,8 @@ const ago = d => {
 };
 function draw() {
   drawn = lang;
-  const nl = R.filter(r => r.lv).length, em = $('#flt').querySelectorAll('em');
   $('#cnt').textContent = String(R.length).padStart(2, '0');
-  em[0].textContent = R.length; em[1].textContent = nl; em[2].textContent = R.length - nl;
+  syncFilterCounts();
   $('#repos').innerHTML = R.map((r, i) =>
     `<a class="row${first ? ' f' : ''}" style="--i:${i}" data-info="repo" data-i="${i}" href="${encodeURI(r.u)}" target="_blank" rel="noopener">
       <span class="ix">${String(i + 1).padStart(2, '0')}</span>
@@ -351,18 +617,46 @@ function draw() {
 }
 function filter() {
   let c = 0;
-  document.querySelectorAll('#repos .row').forEach(a => { const r = R[a.dataset.i],
-    ok = (flt === 'all' || (flt === 'live') === !!r.lv) && (!qs || r.q.includes(qs)); a.hidden = !ok; c += ok; });
-  $('#none').hidden = !!c; requestAnimationFrame(() => window.probe && probe());
+  const historyOrder = new Map(projectHistory.map((x, i) => [x.name, i]));
+  const rows = $$('#repos .row');
+  if (flt === 'recent') {
+    rows.sort((a, b) => (historyOrder.get(R[a.dataset.i]?.name) ?? Infinity) - (historyOrder.get(R[b.dataset.i]?.name) ?? Infinity));
+  } else {
+    // 离开“最近”视图后，恢复 GitHub 返回的原始项目顺序。
+    rows.sort((a, b) => Number(a.dataset.i) - Number(b.dataset.i));
+  }
+  const none = $('#none');
+  rows.forEach(row => $('#repos').insertBefore(row, none));
+  rows.forEach(a => {
+    const r = R[a.dataset.i];
+    if (!r) { a.hidden = true; return; }
+    const typeMatch = flt === 'all' || (flt === 'live' && !!r.lv) || (flt === 'src' && !r.lv) || (flt === 'recent' && historyOrder.has(r.name));
+    const ok = typeMatch && (!qs || r.q.includes(qs));
+    a.hidden = !ok; c += ok ? 1 : 0;
+  });
+  $('#none').textContent = flt === 'recent' ? T[lang].recentEmpty : T[lang].empty;
+  $('#none').hidden = !!c;
+  requestAnimationFrame(() => window.probe && probe());
 }
 $('#flt').onclick = e => { const b = e.target.closest('button'); if (!b) return; flt = b.dataset.f;
-  document.querySelectorAll('#flt button').forEach(x => x.classList.toggle('on', x === b)); filter(); };
+  $$('#flt button').forEach(x => x.classList.toggle('on', x === b)); filter(); };
+$('#viewBar').onclick = e => { const b = e.target.closest('button[data-view]'); if (b) setViewMode(b.dataset.view); };
 $('#q').oninput = e => { qs = e.target.value.trim().toLowerCase(); filter(); };
 $('#q').onkeydown = e => { if (e.key === 'Escape') { e.target.value = ''; qs = ''; filter(); e.target.blur(); } };
 addEventListener('keydown', e => { if (e.key === '/' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); $('#q').focus(); } });
 
+// ===== 5. 悬停预览与最近访问 =====
 // 悬停预览：浮层跟随鼠标，加载项目的实时页面
 const pv = $('#pv'), rp = $('#repos'), canHover = matchMedia('(hover:hover)').matches && !still;
+function trackProjectVisit(e) {
+  if (e.button !== 0 && !(e.type === 'auxclick' && e.button === 1)) return;
+  const a = e.target.closest('.row[data-i]');
+  if (!a) return;
+  const project = R[Number(a.dataset.i)];
+  if (project) recordProjectVisit(project);
+}
+rp.addEventListener('click', trackProjectVisit);
+rp.addEventListener('auxclick', trackProjectVisit);
 let cur, ifr, pt, ht;
 function pvHide() {
   clearTimeout(pt); cur = null; pv.classList.remove('on', 'live', 'ld'); clearTimeout(ht);
@@ -388,6 +682,7 @@ rp.addEventListener('pointermove', e => {
 });
 rp.addEventListener('pointerleave', pvHide);
 
+// ===== 6. 头像与简介 =====
 // 头像点击后展开简介与联系信息；再次点击收起。
 const M = 'ame-inbox@outlook.com';
 const X = {
@@ -426,7 +721,7 @@ $('#bc').onclick = () => show(false);
 addEventListener('pointermove', e => { const r = av.getBoundingClientRect();
   av.style.setProperty('--ang', Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI + 270 + 'deg'); });
 
-// ===== ⓘ 信息磁贴：优先读取 data-info，其余内容按 DOM 语义自动识别 =====
+// ===== 7. 信息磁贴：优先读取 data-info，其余内容按 DOM 语义自动识别 =====
 // 自定义内容可提供 data-info-title / data-info-description；不写 INFO 条目也能显示。
 // 普通链接、按钮、标题、段落、卡片等会自动提取可访问名称、标题和文本。
 const INFO = {
@@ -434,31 +729,33 @@ const INFO = {
   gh:       { zh:['GitHub 主页','公开项目的代码仓库。点击访问。'], ja:['GitHub','公開プロジェクトのリポジトリです。クリックして開きます。'], en:['GitHub','My public repositories. Select to visit.'] },
   theme:    { zh:['主题','切换浅色与深色外观。'], ja:['テーマ','ライト / ダーク表示を切り替えます。'], en:['Theme','Switch between light and dark appearance.'] },
   lang:     { zh:['语言','切换中文、日本語和 English。'], ja:['言語','中文・日本語・English を切り替えます。'], en:['Language','Switch between Chinese, Japanese and English.'] },
-  flt:      { zh:['项目筛选','按在线体验或源码仓库筛选项目。'], ja:['プロジェクトの絞り込み','オンライン版またはソースコードで絞り込めます。'], en:['Project filters','Filter projects by live demos or source repositories.'] },
+  flt:      { zh:['项目筛选','按全部、在线体验、源码仓库或最近访问记录筛选项目。最近记录保存在当前浏览器。'], ja:['プロジェクトの絞り込み','すべて、オンライン、ソース、最近アクセスした項目で絞り込めます。最近の記録はこのブラウザーに保存されます。'], en:['Project filters','Filter by all projects, live demos, source repositories or recently visited projects. Recent history is stored in this browser.'] },
+  visits:   { zh:['访问概况','设备信息由浏览器公开的设备类型、系统、浏览器和屏幕尺寸整理。近 7 日访问次数只统计当前浏览器的访问会话，不代表全站访客数；更换浏览器或清除站点数据后会重新统计。'], ja:['アクセス状況','端末情報はブラウザーが公開する端末種別、OS、ブラウザー、画面サイズから表示しています。過去7日間の回数はこのブラウザーのセッションのみで、サイト全体の訪問者数ではありません。ブラウザーの変更やサイトデータの削除後は再集計されます。'], en:['Visit overview','Device details are derived from browser-exposed device type, OS, browser and screen size. The last-7-day count includes sessions recorded by this browser only, not site-wide visitors. It resets when site data is cleared or a different browser is used.'] },
   q:        { zh:['项目搜索','按项目名称、简介或开发语言搜索。按 / 可快速定位搜索框。'], ja:['プロジェクト検索','名前・説明・使用言語で検索できます。/ キーで検索欄に移動します。'], en:['Project search','Search by project name, description or language. Press / to focus the search field.'] },
+  view:     { zh:['项目排布','切换单列列表、双列卡片或紧凑列表；选择会自动保存。'], ja:['表示レイアウト','1列リスト、2列カード、コンパクト表示を切り替えます。選択は自動保存されます。'], en:['Project layout','Switch between a single-column list, a two-column card grid and a compact list. Your choice is saved.'] },
   projects: { zh:['个人项目','项目列表自动同步自 GitHub。在线项目支持悬停预览，点击名称可打开。'], ja:['個人プロジェクト','GitHub から自動同期します。オンライン公開されている項目はホバーでプレビューできます。'], en:['Personal projects','The list syncs from GitHub. Live projects support hover previews; select a project to open it.'] }
 };
 const IU = {
   zh: {
-    tip:'将磁贴拖动到页面内容上。检测到可读取信息后，磁贴会高亮；松开后点击即可查看说明。',
-    no:'暂无补充说明', open:'打开', live:'在线体验', src:'仅提供源码', drag:'信息磁贴，可拖动', dockLabel:'收纳槽；连点两次可收回磁贴',
-    generic:'该内容暂无可读取的补充信息。', link:'链接', button:'按钮', field:'输入项', section:'内容区',
+    tip:'将磁贴拖动到页面内容上。检测到可读取信息后会高亮；松开后点击即可查看说明。拖到背景明暗旋钮上可读取当前背景色代码。',
+    no:'暂无补充说明', open:'打开', live:'在线体验', src:'仅提供源码', drag:'信息磁贴，可拖动', dockLabel:'收纳槽；连点两次可收回磁贴', dialogBadge:'磁贴信息', dialogClose:'关闭',
+    brightnessTitle:'背景颜色', brightnessDesc:'当前背景底色代码：', modeDark:'暗色模式', modeLight:'亮色模式',
     docked:'信息磁贴当前处于收纳状态，暂不可使用。请将其拖出收纳槽以恢复识别功能。',
     returned:'信息磁贴已收纳。拖出收纳槽后即可继续识别页面内容。',
     released:'信息磁贴已启用。请将其移动到页面内容上，以识别可读取的信息。'
   },
   ja: {
-    tip:'磁石をページ上の項目までドラッグしてください。読み取り可能な情報を検出すると点灯します。離した後にタップすると説明を表示します。',
-    no:'補足説明はありません', open:'開く', live:'オンライン体験', src:'ソースコードのみ', drag:'ドラッグ可能な情報マグネット', dockLabel:'収納スペース。2回タップするとマグネットを戻せます',
-    generic:'この項目には読み取り可能な補足情報がありません。', link:'リンク', button:'ボタン', field:'入力項目', section:'コンテンツ',
+    tip:'磁石をページ上の項目までドラッグしてください。読み取り可能な情報を検出すると点灯します。離した後にタップすると説明を表示します。明るさダイヤルでは背景色コードを確認できます。',
+    no:'補足説明はありません', open:'開く', live:'オンライン体験', src:'ソースコードのみ', drag:'ドラッグ可能な情報マグネット', dockLabel:'収納スペース。2回タップするとマグネットを戻せます', dialogBadge:'マグネット情報', dialogClose:'閉じる',
+    brightnessTitle:'背景色', brightnessDesc:'現在の背景ベース色コード：', modeDark:'ダークモード', modeLight:'ライトモード',
     docked:'情報マグネットは収納中のため使用できません。収納スペースの外へドラッグすると、再び情報を認識できます。',
     returned:'情報マグネットを収納しました。外へドラッグすると、ページ上の情報を再び認識できます。',
     released:'情報マグネットを有効にしました。ページ上の項目に移動して、読み取り可能な情報を検出してください。'
   },
   en: {
-    tip:'Drag the magnet over page content. It highlights when readable information is detected; release it, then click to view the details.',
-    no:'No additional description', open:'Open', live:'Live demo', src:'Source code only', drag:'Draggable information magnet', dockLabel:'Dock; double-click to return the magnet',
-    generic:'No additional readable information is available for this item.', link:'Link', button:'Button', field:'Input', section:'Content',
+    tip:'Drag the magnet over page content. It highlights when readable information is detected; release it, then click to view details. Drop it on the brightness dial to inspect the current background color code.',
+    no:'No additional description', open:'Open', live:'Live demo', src:'Source code only', drag:'Draggable information magnet', dockLabel:'Dock; double-click to return the magnet', dialogBadge:'MAGNET INFO', dialogClose:'Close',
+    brightnessTitle:'Background color', brightnessDesc:'Base background color: ', modeDark:'DARK MODE', modeLight:'LIGHT MODE',
     docked:'The information magnet is inactive while docked. Drag it out of the dock to resume content detection.',
     returned:'The information magnet is docked. Drag it out to resume detecting page content.',
     released:'The information magnet is active. Move it over page content to detect readable information.'
@@ -467,21 +764,37 @@ const IU = {
 const ib = $('#ib'), ibc = $('#ibc'), ibDock = $('#ibDock'), ibHint = $('#ibHint');
 const IB_SIZE = 24, IB_EDGE = 8;
 let ix = 0, iy = 0, hit = null, moved = false, docked = false, wasDocked = false, startX = 0, startY = 0, grabX = 0, grabY = 0, hintTimer;
-function dockPosition() {
-  const r = ibDock.getBoundingClientRect();
-  return { x:r.left + (r.width - IB_SIZE) / 2, y:r.top + (r.height - IB_SIZE) / 2 };
-}
+// 只有“拖出来”的磁贴需要脚本坐标；收纳位置完全交给样式 #ib.docked
 function clampIb() {
   ix = Math.max(IB_EDGE, Math.min(ix, innerWidth - IB_SIZE - IB_EDGE));
   iy = Math.max(IB_EDGE, Math.min(iy, innerHeight - IB_SIZE - IB_EDGE));
-  ib.style.setProperty('--x', `${Math.round(ix)}px`); ib.style.setProperty('--y', `${Math.round(iy)}px`);
+  ib.style.setProperty('--x', `${ix}px`); ib.style.setProperty('--y', `${iy}px`);
+}
+function dockDistance() {
+  const r = ibDock.getBoundingClientRect();
+  return Math.hypot(ix + IB_SIZE/2 - (r.left + r.width/2), iy + IB_SIZE/2 - (r.top + r.height/2));
+}
+function paintDocked() {
+  ib.classList.toggle('docked', docked); ibDock.classList.toggle('stowed', docked);
+  ibDock.classList.remove('ready'); ib.setAttribute('aria-disabled', String(docked));
 }
 function saveIb() { set('ib', JSON.stringify({ fx:ix / Math.max(1, innerWidth - IB_SIZE), fy:iy / Math.max(1, innerHeight - IB_SIZE) })); }
 function setDocked(value, announce=false) {
+  const from = ib.getBoundingClientRect();
+  const animateReturn = value && announce && !docked && !still;
+  if (docked && !value) { ix = from.left; iy = from.top; }   // 从槽里拖出时，从当前位置接手
   docked = value; set('ibDocked', value ? '1' : '0');
-  ib.classList.toggle('docked', docked); ibDock.classList.toggle('stowed', docked); ibDock.classList.remove('ready'); ib.setAttribute('aria-disabled', String(docked));
-  if (docked) { const p = dockPosition(); ix = p.x; iy = p.y; }
-  clampIb(); hit && hit.classList.remove('ih'); hit = null; ib.classList.remove('hit'); closeInfo();
+  paintDocked();
+  if (!docked) clampIb();
+  if (animateReturn && from) {
+    const to = ib.getBoundingClientRect(), dx = from.left - to.left, dy = from.top - to.top;
+    try { ib.animate([
+      { transform:`translate3d(${dx}px,${dy}px,0) scale(1.08)`, opacity:1, filter:'blur(0px)' },
+      { transform:'translate3d(0,0,0) scale(.72)', opacity:.62, filter:'blur(.4px)', offset:.78 },
+      { transform:'translate3d(0,0,0) scale(1)', opacity:1, filter:'blur(0px)' }
+    ], { duration:480, easing:'cubic-bezier(.16,.92,.28,1)', fill:'none' }); } catch {}
+  }
+  hit && hit.classList.remove('ih'); hit = null; ib.classList.remove('hit'); closeInfo();
   if (announce) flashHint(docked ? IU[lang].returned : IU[lang].released);
 }
 function flashHint(message, anchor = docked ? ibDock : ib) {
@@ -492,10 +805,7 @@ function flashHint(message, anchor = docked ? ibDock : ib) {
   ibHint.style.left = `${x}px`; ibHint.style.top = `${Math.max(8, Math.min(y, innerHeight - h - 8))}px`;
   clearTimeout(hintTimer); hintTimer = setTimeout(() => ibHint.classList.remove('on'), 3000);
 }
-function updateDockProximity() {
-  const p = dockPosition(), distance = Math.hypot((ix + IB_SIZE/2) - (p.x + IB_SIZE/2), (iy + IB_SIZE/2) - (p.y + IB_SIZE/2));
-  ibDock.classList.toggle('ready', !docked && distance < 52);
-}
+function updateDockProximity() { ibDock.classList.toggle('ready', !docked && dockDistance() < 52); }
 let dockTapCount = 0, dockTapTimer;
 function returnToDock() { if (!docked) setDocked(true, true); }
 ibDock.addEventListener('click', () => {
@@ -505,18 +815,29 @@ ibDock.addEventListener('click', () => {
   else dockTapTimer = setTimeout(() => { dockTapCount = 0; }, 420);
 });
 ibDock.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); returnToDock(); } });
-(() => {
-  const saved = get('ib');
+(function restoreIb() {
   docked = get('ibDocked') !== '0';
-  if (!docked && saved) { try { const q = JSON.parse(saved); if (Number.isFinite(q.fx) && Number.isFinite(q.fy)) { ix = q.fx * Math.max(1, innerWidth - IB_SIZE); iy = q.fy * Math.max(1, innerHeight - IB_SIZE); } } catch {} }
-  if (docked) { const p = dockPosition(); ix = p.x; iy = p.y; }
-  clampIb(); ib.classList.toggle('docked', docked); ibDock.classList.toggle('stowed', docked); ib.setAttribute('aria-disabled', String(docked)); updateDockProximity();
+  paintDocked();
+  if (docked) return;
+  try { const q = JSON.parse(get('ib')); ix = q.fx * (innerWidth - IB_SIZE) || 0; iy = q.fy * (innerHeight - IB_SIZE) || 0; } catch {}
+  clampIb(); updateDockProximity();
 })();
 
-function closeInfo() { ibc.classList.remove('on'); }
+function closeInfo() { ibc.classList.remove('on'); ib.setAttribute('aria-expanded','false'); }
+ibc.addEventListener('click', e => { if (e.target.closest('.ib-close')) closeInfo(); });
 function infoOf(el) {
   if (!el) return null;
   const key = el.dataset.info;
+  if (key === 'brightness') {
+    const rgb = toneRgb(theme, toneSettings[theme]), hex = rgbHex(rgb);
+    const mode = theme === 'dark' ? IU[lang].modeDark : IU[lang].modeLight;
+    return { t:IU[lang].brightnessTitle, d:`${IU[lang].brightnessDesc}${hex}`, m:[mode, `${toneSettings[theme]}%`, `RGB ${rgb.join(', ')}`] };
+  }
+  if (key === 'visits') {
+    const device = deviceSummary();
+    const preset = INFO.visits[lang];
+    return { t:preset[0], d:preset[1], m:[device.main, device.detail, `${weeklyVisits()} · ${T[lang].visitCountLabel}`] };
+  }
   if (key === 'repo') {
     const r = R[el.dataset.i];
     if (!r) return null;
@@ -545,15 +866,19 @@ function showInfo(el, anchor) {
   if (docked) { flashHint(IU[lang].docked); return; }
   const o = el ? infoOf(el) : { d:IU[lang].tip };
   if (!o) return;
-  ibc.innerHTML = (o.t ? `<h3>${esc(o.t)}</h3>` : '') + `<p>${esc(o.d)}</p>` +
+  ibc.innerHTML = `<div class="ib-head"><span class="ib-kicker">${esc(IU[lang].dialogBadge)}</span><button class="ib-close" type="button" aria-label="${esc(IU[lang].dialogClose)}" title="${esc(IU[lang].dialogClose)}">×</button></div>` +
+    `<div class="ib-content">${o.t ? `<h3>${esc(o.t)}</h3>` : ''}<p>${esc(o.d)}</p>` +
     (o.m && o.m.length ? `<div class="mt">${o.m.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '') +
-    (o.href ? `<a href="${encodeURI(o.href)}" target="_blank" rel="noopener">${esc(o.a)} ↗</a>` : '');
+    (o.href ? `<a href="${encodeURI(o.href)}" target="_blank" rel="noopener">${esc(o.a)} ↗</a>` : '') + `</div>`;
+  ibc.setAttribute('aria-label', IU[lang].dialogBadge);
   const a = (anchor || ib).getBoundingClientRect(), w = ibc.offsetWidth, h = ibc.offsetHeight, cx = a.left + a.width/2;
   const x = Math.min(Math.max(cx-w/2,8),innerWidth-w-8);
-  let y = a.top-h-12; if (y < 8) y = a.bottom+12; y = Math.max(8,Math.min(y,innerHeight-h-8));
+  let y = a.top-h-13; if (y < 8) y = a.bottom+13; y = Math.max(8,Math.min(y,innerHeight-h-8));
   ibc.style.transform = `translate(${x}px,${y}px)`;
   ibc.style.setProperty('--ox',`${cx-x}px`); ibc.style.setProperty('--oy',y>a.top?'0px':`${h}px`);
-  ibc.classList.add('on');
+  ibc.style.setProperty('--tail-x',`${Math.max(20,Math.min(cx-x,w-20))}px`);
+  ibc.classList.toggle('below', y > a.top);
+  ibc.classList.add('on'); ib.setAttribute('aria-expanded','true');
 }
 function targetAtPoint(x,y) {
   const semantic='a[href],button,input,select,textarea,[role],[tabindex],[aria-label],[title],[data-title],[data-description],[data-info-title],[data-info-description],label,h1,h2,h3,h4,p,li,article,section,figure,details,summary,img[alt]';
@@ -587,7 +912,7 @@ function probe() {
 let probeFrame = 0;
 function probeSoon() { if (probeFrame) return; probeFrame = requestAnimationFrame(() => { probeFrame = 0; probe(); }); }
 addEventListener('scroll', probeSoon, { passive:true });
-addEventListener('resize', () => { if (docked) { const p = dockPosition(); ix=p.x; iy=p.y; } clampIb(); updateDockProximity(); closeInfo(); probeSoon(); });
+addEventListener('resize', () => { closeInfo(); if (docked) return; clampIb(); updateDockProximity(); probeSoon(); });
 ib.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button !== 0) return;
   const rect = ib.getBoundingClientRect(); startX=e.clientX; startY=e.clientY; grabX=e.clientX-rect.left; grabY=e.clientY-rect.top; moved=false; wasDocked=docked;
@@ -607,8 +932,7 @@ function endDrag(e, allowClick) {
   if (!ib.hasPointerCapture(e.pointerId)) return;
   ib.releasePointerCapture(e.pointerId); ib.classList.remove('drag');
   if (moved) {
-    const d = dockPosition(), cx=ix+IB_SIZE/2, cy=iy+IB_SIZE/2;
-    const snapped = Math.hypot(cx-(d.x+IB_SIZE/2), cy-(d.y+IB_SIZE/2)) < 36;
+    const snapped = dockDistance() < 36;
     if (snapped) setDocked(true, true);
     else { ibDock.classList.remove('ready'); saveIb(); set('ibDocked','0'); probeSoon(); if (wasDocked) flashHint(IU[lang].released); }
   } else if (allowClick) toggleInfo();
@@ -622,12 +946,13 @@ ib.addEventListener('keydown', e => {
 });
 addEventListener('pointerdown', e => { if (!ibc.contains(e.target) && !ib.contains(e.target)) closeInfo(); });
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') closeInfo();
+  if (e.key === 'Escape') { closeInfo(); setTonePanel(false); }
   if (e.key.toLowerCase() === 'i' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) {
     const el = document.activeElement.closest && document.activeElement.closest('[data-info],a[href],button,[aria-label],[title],h1,h2,h3,p,section,article');
     if (el) showInfo(el, el);
   }
 });
+// ===== 8. 启动 =====
 // 首次访问不弹出遮挡提示；磁贴收纳时以柔和脉冲表示当前处于停用状态。
 
 apply();
