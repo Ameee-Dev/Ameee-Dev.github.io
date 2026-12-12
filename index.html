@@ -612,7 +612,7 @@ function draw() {
       <span class="mn"><b>${esc(r.name)}</b><span class="ds">${esc(r.desc)}</span></span>
       <span class="lg">${r.lang ? `<i style="background:hsl(${hs(r.lang) % 360} 50% 58%)"></i>${esc(r.lang)}` : ''}</span>
       <span class="tm">${ago(r.d)}</span>
-      <span class="bd">${r.lv ? '▶ PLAY' : '&lt;/&gt; CODE'}</span></a>`).join('') + '<div class="empty" id="none" hidden></div>';
+      <span class="bd">${r.lv ? '▶ GO' : '&lt;/&gt; CODE'}</span></a>`).join('') + '<div class="empty" id="none" hidden></div>';
   $('#none').textContent = T[lang].empty; first = false; filter();
 }
 function filter() {
