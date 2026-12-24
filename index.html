@@ -957,5 +957,87 @@ addEventListener('keydown', e => {
 
 apply();
 </script>
+<!-- ===== 圣诞特别版：12/1 – 1/6 自动启用，删掉整段即可还原 ===== -->
+<style>
+:root.xmas { --ac:#a8323a; --g1:rgba(176,48,56,.15); --g2:rgba(38,105,72,.14) }
+:root.xmas[data-theme=dark] { --ac:#e8c57a; --g1:rgba(196,62,70,.22); --g2:rgba(46,132,92,.20) }
+#xsnow, #xlights, #xhat, #xgreet { display:none }
+.xmas #xsnow { display:block; position:fixed; inset:0; width:100%; height:100%; z-index:20; pointer-events:none }
+.xmas #xlights { display:block; position:absolute; top:0; left:0; width:100%; height:30px; pointer-events:none }
+#xlights .bulb { animation:xblink 2.4s ease-in-out infinite }
+@keyframes xblink { 50% { opacity:.35 } }
+.xmas #xhat { display:block; position:absolute; z-index:2; width:78%; left:-14%; top:-34%; transform:rotate(-18deg); pointer-events:none; filter:drop-shadow(0 3px 3px rgba(0,0,0,.25)) }
+.xmas #xgreet { display:block; margin:.35em 0 0; color:var(--ac); font:italic 600 1rem/1.5 "Iowan Old Style","Songti SC","Noto Serif SC",Georgia,serif }
+#xbtn { color:var(--mute) }
+.xmas #xbtn { color:var(--ac) }
+</style>
+<script>
+(() => {
+  const now = new Date(), m = now.getMonth(), d = now.getDate();
+  const preview = new URLSearchParams(location.search).has('xmas');   // 网址后加 ?xmas 可随时预览
+  if (!preview && !(m === 11 || (m === 0 && d <= 6))) return;
+
+  const el = html => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstChild; };
+
+  // 彩灯
+  let bulbs = '', wire = 'M0 4';
+  const colors = ['#c8434b', '#e8b84a', '#3f9470', '#5b86c4'];
+  for (let i = 0; i < 16; i++) {
+    const x = i * 75;
+    wire += ` Q${x + 37} 20 ${x + 75} 4`;
+    bulbs += `<ellipse class="bulb" cx="${x + 37}" cy="18" rx="4" ry="6" fill="${colors[i % 4]}" style="animation-delay:${(i % 4) * .6}s"/>`;
+  }
+  document.body.prepend(el(`<svg id="xlights" viewBox="0 0 1200 30" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="${wire}" fill="none" stroke="currentColor" stroke-opacity=".3"/>${bulbs}</svg>`));
+
+  // 头像圣诞帽
+  $('#av').append(el(`<svg id="xhat" viewBox="0 0 100 80" aria-hidden="true">
+    <path d="M18 62C24 30 46 8 68 12c14 3 22 16 24 30-8-8-14-10-19-8 6 9 9 18 9 28z" fill="#c0353f"/>
+    <rect x="10" y="57" width="80" height="17" rx="8.5" fill="#fbf8f2"/>
+    <circle cx="91" cy="45" r="9" fill="#fbf8f2"/></svg>`));
+
+  // 节日问候（跟随语言切换）
+  const words = { zh:'圣诞快乐，新年顺遂', ja:'メリークリスマス、よいお年を', en:'Merry Christmas & Happy New Year' };
+  const greet = el('<p id="xgreet"></p>');
+  $('.tx').append(greet);
+  const say = () => greet.textContent = words[root.lang] || words.en;
+  new MutationObserver(say).observe(root, { attributes:true, attributeFilter:['lang'] });
+  say();
+
+  // 开关按钮
+  const btn = el(`<button id="xbtn" class="tg" type="button" aria-label="圣诞特效开关" title="圣诞特效开关">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4l2.5 2 2.5-2M9.5 20l2.5-2 2.5 2"/></svg></button>`);
+  $('.bar').prepend(btn);
+
+  // 飘雪
+  const cv = el('<canvas id="xsnow" aria-hidden="true"></canvas>'), g = cv.getContext('2d');
+  document.body.append(cv);
+  let W, H, flakes = [], raf = 0, last = 0;
+  const flake = y => ({ x:Math.random() * W, y, r:1 + Math.random() * 2.4, v:18 + Math.random() * 34, p:Math.random() * 6.3 });
+  function size() {
+    const k = Math.min(devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight; cv.width = W * k; cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0);
+    flakes = Array.from({ length:W < 600 ? 45 : 100 }, () => flake(Math.random() * H));
+  }
+  function tick(t) {
+    const s = Math.min((t - last) / 1000 || 0, .05); last = t;
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = root.dataset.theme === 'dark' ? 'rgba(255,255,255,.7)' : 'rgba(125,150,185,.5)';
+    flakes.forEach((f, i) => {
+      f.y += f.v * s; f.p += s; f.x += Math.sin(f.p) * 14 * s;
+      if (f.y > H + 4) flakes[i] = flake(-4);
+      g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.3); g.fill();
+    });
+    raf = requestAnimationFrame(tick);
+  }
+  function turn(on) {
+    root.classList.toggle('xmas', on); btn.setAttribute('aria-pressed', String(on));
+    cancelAnimationFrame(raf); raf = 0;
+    if (on && !still) { size(); last = performance.now(); raf = requestAnimationFrame(tick); }
+  }
+  btn.onclick = () => { const on = !root.classList.contains('xmas'); set('xmas', on ? '1' : '0'); turn(on); };
+  addEventListener('resize', () => { if (raf && innerWidth !== W) size(); else if (raf) { H = innerHeight; const k = Math.min(devicePixelRatio || 1, 2); cv.height = H * k; g.setTransform(k, 0, 0, k, 0, 0); } });
+  turn(get('xmas') !== '0');
+})();
+</script>
 </body>
 </html>
